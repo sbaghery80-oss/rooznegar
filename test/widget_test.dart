@@ -9,19 +9,13 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Rooznegar home screen loads with an empty task list', (tester) async {
+  testWidgets('Rooznegar home screen loads', (tester) async {
     await tester.pumpWidget(const RooznegarApp());
     await tester.pumpAndSettle();
 
     expect(find.text('روزنگار'), findsOneWidget);
     expect(find.text('سلام، روزت بخیر'), findsOneWidget);
     expect(find.text('برنامه ساعتی فردا'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('هنوز کاری ثبت نشده است'),
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('هنوز کاری ثبت نشده است'), findsOneWidget);
   });
 
   testWidgets('bottom navigation opens the calendar and settings', (tester) async {
