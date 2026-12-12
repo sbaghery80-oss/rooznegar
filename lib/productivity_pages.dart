@@ -838,6 +838,7 @@ class _CalendarPageState extends State<CalendarPage> {
   List<String> _tasks = [];
   List<_PlanItem> _dayPlan = [];
   List<_PersonalEvent> _dayEvents = [];
+  List<String> _religiousEvents = [];
   int _activityCount = 0;
   bool _loadingDay = false;
 
@@ -890,6 +891,7 @@ class _CalendarPageState extends State<CalendarPage> {
     var tasks = <String>[];
     var dayPlan = <_PlanItem>[];
     var dayEvents = <_PersonalEvent>[];
+    var religiousEvents = <String>[];
     var count = 0;
     try {
       if (taskRaw != null) {
@@ -913,6 +915,14 @@ class _CalendarPageState extends State<CalendarPage> {
       }
     } catch (_) {}
     try {
+      final hijri = HijriDate.fromDate(date);
+      religiousEvents = IslamicEventsManager
+          .getEventsInMonth(hijri.hMonth)
+          .where((event) => event.days.contains(hijri.hDay))
+          .map((event) => event.titleArabic)
+          .toList();
+    } catch (_) {}
+    try {
       if (eventsRaw != null) {
         dayEvents = (jsonDecode(eventsRaw) as List)
             .whereType<Map>()
@@ -931,6 +941,7 @@ class _CalendarPageState extends State<CalendarPage> {
       _tasks = tasks;
       _dayPlan = dayPlan;
       _dayEvents = dayEvents;
+      _religiousEvents = religiousEvents;
       _activityCount = count;
       _loadingDay = false;
     });
@@ -945,6 +956,7 @@ class _CalendarPageState extends State<CalendarPage> {
       _tasks = [];
       _dayPlan = [];
       _dayEvents = [];
+      _religiousEvents = [];
       _activityCount = 0;
     });
   }
@@ -1037,6 +1049,19 @@ class _CalendarPageState extends State<CalendarPage> {
                             style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
                           const SizedBox(width: 10),
                           Expanded(child: Text(item.title)),
+                        ]),
+                      )),
+                    ],
+                    if (_religiousEvents.isNotEmpty) ...[
+                      const Divider(height: 18),
+                      const Text('مناسبت‌های قمری', style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      ..._religiousEvents.map((event) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(children: [
+                          const Icon(Icons.stars_outlined, size: 17),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(event)),
                         ]),
                       )),
                     ],
