@@ -133,7 +133,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
 
   @override
   Widget build(BuildContext context) {
-    final date = '${_digitsFa(_tomorrow.year.toString())}/${_digitsFa(_tomorrow.month.toString().padLeft(2, '0'))}/${_digitsFa(_tomorrow.day.toString().padLeft(2, '0'))}';
+    final date = jalaliLabel(_tomorrow);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -753,7 +753,7 @@ List<int> _jalaliParts(DateTime date) {
   return [jy, jm, jd];
 }
 
-String _jalaliLabel(DateTime date) {
+String jalaliLabel(DateTime date) {
   const months = [
     'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
     'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
@@ -924,7 +924,7 @@ class _CalendarPageState extends State<CalendarPage> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_jalaliLabel(_selected!), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                  Text(jalaliLabel(_selected!), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
                   const SizedBox(height: 10),
                   if (_loadingDay)
                     const Center(child: CircularProgressIndicator())
