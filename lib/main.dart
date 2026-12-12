@@ -388,7 +388,7 @@ class _MainScreenState extends State<MainScreen> {
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: scheme.primary.withValues(alpha: 0.08))),
+          decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(20), border: Border.all(color: scheme.primary.withValues(alpha: 0.08))),
           child: Column(children: [
             Row(children: [
               Icon(Icons.insights_rounded, color: scheme.primary),
@@ -440,7 +440,7 @@ class _MainScreenState extends State<MainScreen> {
         else
           ..._tasks.map((task) => Container(
             margin: const EdgeInsets.only(bottom: 9),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: task.done ? scheme.primary.withValues(alpha: 0.18) : Colors.black.withValues(alpha: 0.045))),
+            decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: task.done ? scheme.primary.withValues(alpha: 0.18) : Theme.of(context).dividerColor.withValues(alpha: 0.3))),
             child: CheckboxListTile(
               value: task.done,
               onChanged: (value) => _toggleTask(task, value),
@@ -539,7 +539,7 @@ class _MainScreenState extends State<MainScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: scheme.primary.withValues(alpha: 0.10))),
+      decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(20), border: Border.all(color: scheme.primary.withValues(alpha: 0.10))),
       child: Column(children: [
         Container(width: 68, height: 68, decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.08), shape: BoxShape.circle), child: Icon(icon, size: 32, color: scheme.primary)),
         const SizedBox(height: 14),
