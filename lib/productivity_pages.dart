@@ -1045,7 +1045,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 },
                 child: Container(
                   decoration: BoxDecoration(
-                    color: selected ? Theme.of(context).colorScheme.primary : (isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.10) : Colors.white),
+                    color: selected ? Theme.of(context).colorScheme.primary : (isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.10) : Theme.of(context).cardColor),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: selected ? Theme.of(context).colorScheme.primary : Colors.black12),
                   ),
