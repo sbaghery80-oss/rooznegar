@@ -16,6 +16,8 @@ dependencies:
   timezone: ^0.9.4
   flutter_timezone: ^4.1.1
   hijri_date: ^1.1.0
+  jalali_date: ^1.3.4
+  iranian_holidays: ^1.0.0
 
 dev_dependencies:
   flutter_test:
