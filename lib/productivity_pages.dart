@@ -602,27 +602,18 @@ class _ReportsOverviewPageState extends State<ReportsOverviewPage> {
                       child: Text('در این بازه هنوز فعالیتی ثبت نشده است.', textAlign: TextAlign.center),
                     ))
                   else
-                    ..._totals.entries.toList()
-                      ..sort((a, b) => b.value.compareTo(a.value))
-                      ..map((entry) => Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.pie_chart_outline),
-                          title: Text(entry.key),
-                          trailing: Text(_duration(entry.value), style: const TextStyle(fontWeight: FontWeight.w700)),
-                        ),
-                      )),
+                    ...(_totals.entries.toList()
+                      ..sort((a, b) => b.value.compareTo(a.value)))
+                        .map((entry) => Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.pie_chart_outline),
+                            title: Text(entry.key),
+                            trailing: Text(_duration(entry.value), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          ),
+                        )),
                 ],
               ),
       ),
     );
   }
-}
-
-String _digitsFa(String value) {
-  const en = '0123456789';
-  const fa = '۰۱۲۳۴۵۶۷۸۹';
-  for (var i = 0; i < en.length; i++) {
-    value = value.replaceAll(en[i], fa[i]);
-  }
-  return value;
 }
