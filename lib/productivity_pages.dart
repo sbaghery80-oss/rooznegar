@@ -14,10 +14,10 @@ String _digitsFa(String value) {
 }
 
 String _dateKey(DateTime date) =>
-    '\${date.year}-\${date.month.toString().padLeft(2, '0')}-\${date.day.toString().padLeft(2, '0')}';
+    '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
 String _clock(TimeOfDay time) =>
-    '\${_digitsFa(time.hour.toString().padLeft(2, '0'))}:\${_digitsFa(time.minute.toString().padLeft(2, '0'))}';
+    '${_digitsFa(time.hour.toString().padLeft(2, '0'))}:${_digitsFa(time.minute.toString().padLeft(2, '0'))}';
 
 class _PlanItem {
   _PlanItem(this.minute, this.title);
@@ -41,7 +41,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   bool _loading = true;
   late final DateTime _tomorrow;
 
-  String get _key => 'rooznegar.plan.\${_dateKey(_tomorrow)}';
+  String get _key => 'rooznegar.plan.${_dateKey(_tomorrow)}';
 
   @override
   void initState() {
@@ -99,7 +99,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                   if (picked != null) refresh(() => selected = picked);
                 },
                 icon: const Icon(Icons.access_time),
-                label: Text('ساعت: \${_clock(selected)}'),
+                label: Text('ساعت: ${_clock(selected)}'),
               ),
             ],
           ),
@@ -133,7 +133,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
 
   @override
   Widget build(BuildContext context) {
-    final date = '\${_digitsFa(_tomorrow.year.toString())}/\${_digitsFa(_tomorrow.month.toString().padLeft(2, '0'))}/\${_digitsFa(_tomorrow.day.toString().padLeft(2, '0'))}';
+    final date = '${_digitsFa(_tomorrow.year.toString())}/${_digitsFa(_tomorrow.month.toString().padLeft(2, '0'))}/${_digitsFa(_tomorrow.day.toString().padLeft(2, '0'))}';
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -179,7 +179,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                       child: ListTile(
                         leading: CircleAvatar(child: Text(_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0')))),
                         title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text('\${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:\${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}'),
+                        subtitle: Text('${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}'),
                         trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(item)),
                       ),
                     )),
@@ -227,7 +227,7 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   String? _runningTitle;
   String? _runningCategory;
 
-  String get _todayKey => 'rooznegar.activities.\${_dateKey(DateTime.now())}';
+  String get _todayKey => 'rooznegar.activities.${_dateKey(DateTime.now())}';
   static const _runningKey = 'rooznegar.activity.running';
 
   @override
@@ -340,14 +340,14 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                 final value = await showTimePicker(context: context, initialTime: start, helpText: 'زمان شروع');
                 if (value != null) refresh(() => start = value);
               },
-              icon: const Icon(Icons.play_arrow), label: Text('شروع: \${_clock(start)}'),
+              icon: const Icon(Icons.play_arrow), label: Text('شروع: ${_clock(start)}'),
             ),
             OutlinedButton.icon(
               onPressed: () async {
                 final value = await showTimePicker(context: context, initialTime: end, helpText: 'زمان پایان');
                 if (value != null) refresh(() => end = value);
               },
-              icon: const Icon(Icons.stop), label: Text('پایان: \${_clock(end)}'),
+              icon: const Icon(Icons.stop), label: Text('پایان: ${_clock(end)}'),
             ),
           ])),
           actions: [
@@ -390,7 +390,7 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   String _duration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60);
-    return '\${_digitsFa(hours.toString())} ساعت و \${_digitsFa(minutes.toString())} دقیقه';
+    return '${_digitsFa(hours.toString())} ساعت و ${_digitsFa(minutes.toString())} دقیقه';
   }
 
   @override
@@ -429,7 +429,7 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                       else ...[
                         Text(_runningTitle ?? '', style: const TextStyle(fontWeight: FontWeight.w800)),
                         const SizedBox(height: 5),
-                        Text('زمان سپری‌شده: \${_duration(runningElapsed)}', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
+                        Text('زمان سپری‌شده: ${_duration(runningElapsed)}', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 10),
                         SizedBox(width: double.infinity, child: FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
@@ -473,9 +473,9 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                       child: ListTile(
                         leading: const CircleAvatar(child: Icon(Icons.task_alt)),
                         title: Text(activity.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        subtitle: Text('\${_clock(TimeOfDay.fromDateTime(activity.start))} تا \${_clock(TimeOfDay.fromDateTime(activity.end))}'
-                            '\${activity.category.isEmpty ? '' : ' • \${activity.category}'}'
-                            '\n\${_duration(activity.duration)}'),
+                        subtitle: Text('${_clock(TimeOfDay.fromDateTime(activity.start))} تا ${_clock(TimeOfDay.fromDateTime(activity.end))}'
+                            '${activity.category.isEmpty ? '' : ' • ${activity.category}'}'
+                            '\n${_duration(activity.duration)}'),
                         isThreeLine: true,
                       ),
                     )),
