@@ -48,34 +48,29 @@ jobs:
 
           content = gradle_file.read_text()
           kotlin_dsl = gradle_file.suffix == ".kts"
-
-          compile_match = re.search(r"(?m)^([ \\t]*)compileOptions\\s*\\{", content)
+          compile_match = re.search(r"(?m)^([ \t]*)compileOptions\s*\{", content)
+          setting = ("isCoreLibraryDesugaringEnabled = true" if kotlin_dsl
+                     else "coreLibraryDesugaringEnabled true")
           if compile_match:
-              indent = compile_match.group(1) + "    "
-              setting = ("isCoreLibraryDesugaringEnabled = true" if kotlin_dsl
-                         else "coreLibraryDesugaringEnabled true")
               if setting not in content:
                   pos = compile_match.end()
-                  content = content[:pos] + "\\n" + indent + setting + content[pos:]
+                  content = content[:pos] + "\n" + compile_match.group(1) + "    " + setting + content[pos:]
           else:
-              android_match = re.search(r"(?m)^([ \\t]*)android\\s*\\{", content)
+              android_match = re.search(r"(?m)^([ \t]*)android\s*\{", content)
               if not android_match:
                   raise SystemExit("Could not locate android block in " + str(gradle_file))
               indent = android_match.group(1) + "    "
-              setting = ("isCoreLibraryDesugaringEnabled = true" if kotlin_dsl
-                         else "coreLibraryDesugaringEnabled true")
-              block = "\\n" + indent + "compileOptions {\\n" + indent + "    " + setting + "\\n" + indent + "}\\n"
+              block = "\n" + indent + "compileOptions {\n" + indent + "    " + setting + "\n" + indent + "}\n"
               content = content[:android_match.end()] + block + content[android_match.end():]
 
           dependency = ('coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
                         if kotlin_dsl else
                         "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'")
           if dependency not in content:
-              dep_match = re.search(r"(?m)^([ \\t]*)dependencies\\s*\\{", content)
+              dep_match = re.search(r"(?m)^([ \t]*)dependencies\s*\{", content)
               if not dep_match:
                   raise SystemExit("Could not locate dependencies block in " + str(gradle_file))
-              indent = dep_match.group(1) + "    "
-              content = content[:dep_match.end()] + "\\n" + indent + dependency + content[dep_match.end():]
+              content = content[:dep_match.end()] + "\n" + dep_match.group(1) + "    " + dependency + content[dep_match.end():]
 
           gradle_file.write_text(content)
           print("Enabled core library desugaring in", gradle_file)
