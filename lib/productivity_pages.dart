@@ -1,0 +1,462 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+String _digitsFa(String value) {
+  const en = '0123456789';
+  const fa = '۰۱۲۳۴۵۶۷۸۹';
+  for (var i = 0; i < en.length; i++) {
+    value = value.replaceAll(en[i], fa[i]);
+  }
+  return value;
+}
+
+String _dateKey(DateTime date) =>
+    '\${date.year}-\${date.month.toString().padLeft(2, '0')}-\${date.day.toString().padLeft(2, '0')}';
+
+String _clock(TimeOfDay time) =>
+    '\${_digitsFa(time.hour.toString().padLeft(2, '0'))}:\${_digitsFa(time.minute.toString().padLeft(2, '0'))}';
+
+class _PlanItem {
+  _PlanItem(this.minute, this.title);
+  final int minute;
+  final String title;
+
+  Map<String, dynamic> toJson() => {'minute': minute, 'title': title};
+  factory _PlanItem.fromJson(Map item) =>
+      _PlanItem(item['minute'] as int, item['title']?.toString() ?? '');
+}
+
+class TomorrowPlanPage extends StatefulWidget {
+  const TomorrowPlanPage({super.key});
+
+  @override
+  State<TomorrowPlanPage> createState() => _TomorrowPlanPageState();
+}
+
+class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
+  final List<_PlanItem> _items = [];
+  bool _loading = true;
+  late final DateTime _tomorrow;
+
+  String get _key => 'rooznegar.plan.\${_dateKey(_tomorrow)}';
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key);
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw) as List;
+        _items
+          ..clear()
+          ..addAll(decoded.whereType<Map>().map(_PlanItem.fromJson));
+        _items.sort((a, b) => a.minute.compareTo(b.minute));
+      } catch (_) {}
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, jsonEncode(_items.map((e) => e.toJson()).toList()));
+  }
+
+  Future<void> _add() async {
+    final titleController = TextEditingController();
+    TimeOfDay selected = const TimeOfDay(hour: 8, minute: 0);
+    final result = await showDialog<_PlanItem>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: const Text('افزودن به برنامه فردا'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: titleController,
+                autofocus: true,
+                textDirection: TextDirection.rtl,
+                decoration: const InputDecoration(labelText: 'عنوان کار'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final picked = await showTimePicker(
+                    context: context,
+                    initialTime: selected,
+                    helpText: 'ساعت انجام کار',
+                  );
+                  if (picked != null) refresh(() => selected = picked);
+                },
+                icon: const Icon(Icons.access_time),
+                label: Text('ساعت: \${_clock(selected)}'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('انصراف')),
+            FilledButton(
+              onPressed: () {
+                final title = titleController.text.trim();
+                if (title.isNotEmpty) {
+                  Navigator.pop(dialogContext, _PlanItem(selected.hour * 60 + selected.minute, title));
+                }
+              },
+              child: const Text('ذخیره'),
+            ),
+          ],
+        ),
+      ),
+    );
+    titleController.dispose();
+    if (result != null) {
+      setState(() => _items.add(result));
+      _items.sort((a, b) => a.minute.compareTo(b.minute));
+      await _save();
+    }
+  }
+
+  Future<void> _delete(_PlanItem item) async {
+    setState(() => _items.remove(item));
+    await _save();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final date = '\${_digitsFa(_tomorrow.year.toString())}/\${_digitsFa(_tomorrow.month.toString().padLeft(2, '0'))}/\${_digitsFa(_tomorrow.day.toString().padLeft(2, '0'))}';
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('برنامه ساعتی فردا')),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _add,
+          icon: const Icon(Icons.add),
+          label: const Text('افزودن برنامه'),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(children: [
+                        const Icon(Icons.event_note, size: 28),
+                        const SizedBox(width: 12),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text('برنامه‌ریزی برای فردا', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                          const SizedBox(height: 4),
+                          Text(date, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                        ])),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_items.isEmpty)
+                    const Card(child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Column(children: [
+                        Icon(Icons.schedule, size: 42),
+                        SizedBox(height: 10),
+                        Text('هنوز برنامه‌ای ثبت نکرده‌ای', style: TextStyle(fontWeight: FontWeight.w700)),
+                        SizedBox(height: 6),
+                        Text('برنامه فردایت را خودت، ساعت‌به‌ساعت وارد کن.', textAlign: TextAlign.center),
+                      ]),
+                    ))
+                  else
+                    ..._items.map((item) => Card(
+                      child: ListTile(
+                        leading: CircleAvatar(child: Text(_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0')))),
+                        title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text('\${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:\${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}'),
+                        trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(item)),
+                      ),
+                    )),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _Activity {
+  _Activity({required this.title, required this.category, required this.start, required this.end});
+  final String title;
+  final String category;
+  final DateTime start;
+  final DateTime end;
+
+  Map<String, dynamic> toJson() => {
+    'title': title, 'category': category,
+    'start': start.toIso8601String(), 'end': end.toIso8601String(),
+  };
+
+  factory _Activity.fromJson(Map item) => _Activity(
+    title: item['title']?.toString() ?? '',
+    category: item['category']?.toString() ?? '',
+    start: DateTime.parse(item['start'].toString()),
+    end: DateTime.parse(item['end'].toString()),
+  );
+
+  Duration get duration => end.difference(start);
+}
+
+class ActivityLogPage extends StatefulWidget {
+  const ActivityLogPage({super.key});
+
+  @override
+  State<ActivityLogPage> createState() => _ActivityLogPageState();
+}
+
+class _ActivityLogPageState extends State<ActivityLogPage> {
+  final List<_Activity> _activities = [];
+  Timer? _ticker;
+  bool _loading = true;
+  DateTime? _runningStart;
+  String? _runningTitle;
+  String? _runningCategory;
+
+  String get _todayKey => 'rooznegar.activities.\${_dateKey(DateTime.now())}';
+  static const _runningKey = 'rooznegar.activity.running';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final raw = prefs.getString(_todayKey);
+      if (raw != null) {
+        final decoded = jsonDecode(raw) as List;
+        _activities.addAll(decoded.whereType<Map>().map(_Activity.fromJson));
+      }
+      final running = prefs.getString(_runningKey);
+      if (running != null) {
+        final data = jsonDecode(running) as Map;
+        _runningStart = DateTime.parse(data['start'].toString());
+        _runningTitle = data['title']?.toString();
+        _runningCategory = data['category']?.toString();
+        _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted) setState(() {});
+        });
+      }
+    } catch (_) {}
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _saveActivities() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_todayKey, jsonEncode(_activities.map((e) => e.toJson()).toList()));
+  }
+
+  Future<void> _startTimer() async {
+    final titleController = TextEditingController();
+    final categoryController = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('شروع ثبت فعالیت'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: titleController, autofocus: true, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'عنوان فعالیت')),
+          TextField(controller: categoryController, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'دسته‌بندی (اختیاری)')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(context, titleController.text.trim().isNotEmpty), child: const Text('شروع تایمر')),
+        ],
+      ),
+    );
+    final title = titleController.text.trim();
+    final category = categoryController.text.trim();
+    titleController.dispose();
+    categoryController.dispose();
+    if (ok != true || title.isEmpty) return;
+    final start = DateTime.now();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_runningKey, jsonEncode({
+      'start': start.toIso8601String(), 'title': title, 'category': category,
+    }));
+    setState(() {
+      _runningStart = start;
+      _runningTitle = title;
+      _runningCategory = category;
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    });
+  }
+
+  Future<void> _stopTimer() async {
+    final start = _runningStart;
+    if (start == null) return;
+    final end = DateTime.now();
+    _activities.add(_Activity(
+      title: _runningTitle ?? '',
+      category: _runningCategory ?? '',
+      start: start,
+      end: end,
+    ));
+    _ticker?.cancel();
+    _ticker = null;
+    _runningStart = null;
+    _runningTitle = null;
+    _runningCategory = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_runningKey);
+    await _saveActivities();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addManual() async {
+    final titleController = TextEditingController();
+    final categoryController = TextEditingController();
+    TimeOfDay start = TimeOfDay.fromDateTime(DateTime.now().subtract(const Duration(hours: 1)));
+    TimeOfDay end = TimeOfDay.fromDateTime(DateTime.now());
+    final result = await showDialog<_Activity>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: const Text('ثبت دستی فعالیت'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: titleController, autofocus: true, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'عنوان فعالیت')),
+            TextField(controller: categoryController, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'دسته‌بندی (اختیاری)')),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () async {
+                final value = await showTimePicker(context: context, initialTime: start, helpText: 'زمان شروع');
+                if (value != null) refresh(() => start = value);
+              },
+              icon: const Icon(Icons.play_arrow), label: Text('شروع: \${_clock(start)}'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () async {
+                final value = await showTimePicker(context: context, initialTime: end, helpText: 'زمان پایان');
+                if (value != null) refresh(() => end = value);
+              },
+              icon: const Icon(Icons.stop), label: Text('پایان: \${_clock(end)}'),
+            ),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('انصراف')),
+            FilledButton(
+              onPressed: () {
+                final title = titleController.text.trim();
+                if (title.isEmpty) return;
+                final now = DateTime.now();
+                var from = DateTime(now.year, now.month, now.day, start.hour, start.minute);
+                var to = DateTime(now.year, now.month, now.day, end.hour, end.minute);
+                if (!to.isAfter(from)) to = to.add(const Duration(days: 1));
+                Navigator.pop(dialogContext, _Activity(
+                  title: title, category: categoryController.text.trim(), start: from, end: to,
+                ));
+              },
+              child: const Text('ثبت'),
+            ),
+          ],
+        ),
+      ),
+    );
+    titleController.dispose();
+    categoryController.dispose();
+    if (result != null) {
+      setState(() => _activities.add(result));
+      await _saveActivities();
+    }
+  }
+
+  String _duration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    return '\${_digitsFa(hours.toString())} ساعت و \${_digitsFa(minutes.toString())} دقیقه';
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = _activities.fold<Duration>(Duration.zero, (sum, item) => sum + item.duration);
+    final runningElapsed = _runningStart == null ? Duration.zero : DateTime.now().difference(_runningStart!);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('گزارش عملکرد امروز')),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _addManual,
+          icon: const Icon(Icons.edit_note),
+          label: const Text('ثبت دستی'),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                children: [
+                  Card(child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('ثبت زمان واقعی فعالیت‌ها', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                      const SizedBox(height: 6),
+                      const Text('برای ثبت خودکار زمان، تایمر را شروع و پس از پایان متوقف کن. اگر تایمر را فراموش کردی، از ثبت دستی استفاده کن.'),
+                      const SizedBox(height: 14),
+                      if (_runningStart == null)
+                        SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _startTimer, icon: const Icon(Icons.play_arrow), label: const Text('شروع تایمر فعالیت')))
+                      else ...[
+                        Text(_runningTitle ?? '', style: const TextStyle(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 5),
+                        Text('زمان سپری‌شده: \${_duration(runningElapsed)}', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 10),
+                        SizedBox(width: double.infinity, child: FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+                          onPressed: _stopTimer, icon: const Icon(Icons.stop), label: const Text('پایان فعالیت و ذخیره زمان'),
+                        )),
+                      ],
+                    ]),
+                  )),
+                  const SizedBox(height: 12),
+                  Card(child: ListTile(
+                    leading: const Icon(Icons.timelapse),
+                    title: const Text('مجموع زمان ثبت‌شده'),
+                    subtitle: Text(_duration(total), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  )),
+                  const SizedBox(height: 8),
+                  const Text('فعالیت‌های ثبت‌شده', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                  const SizedBox(height: 8),
+                  if (_activities.isEmpty)
+                    const Card(child: Padding(
+                      padding: EdgeInsets.all(22),
+                      child: Text('هنوز فعالیتی ثبت نشده است.', textAlign: TextAlign.center),
+                    ))
+                  else
+                    ..._activities.reversed.map((activity) => Card(
+                      child: ListTile(
+                        leading: const CircleAvatar(child: Icon(Icons.task_alt)),
+                        title: Text(activity.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        subtitle: Text('\${_clock(TimeOfDay.fromDateTime(activity.start))} تا \${_clock(TimeOfDay.fromDateTime(activity.end))}'
+                            '\${activity.category.isEmpty ? '' : ' • \${activity.category}'}'
+                            '\n\${_duration(activity.duration)}'),
+                        isThreeLine: true,
+                      ),
+                    )),
+                ],
+              ),
+      ),
+    );
+  }
+}
