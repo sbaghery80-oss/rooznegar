@@ -10,10 +10,6 @@ name: Build Rooznegar Android and Web
 permissions:
   contents: read
 
-concurrency:
-  group: rooznegar-build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
