@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'reminder_service.dart';
+import 'package:hijri_date/hijri.dart';
 
 String _digitsFa(String value) {
   const en = '0123456789';
@@ -800,6 +801,17 @@ List<int> _jalaliParts(DateTime date) {
   return [jy, jm, jd];
 }
 
+
+String hijriLabel(DateTime date) {
+  const months = [
+    'محرم', 'صفر', 'ربیع‌الاول', 'ربیع‌الثانی',
+    'جمادی‌الاول', 'جمادی‌الثانی', 'رجب', 'شعبان',
+    'رمضان', 'شوال', 'ذی‌القعده', 'ذی‌الحجه',
+  ];
+  final hijri = HijriDate.fromDate(date);
+  return '${_digitsFa(hijri.hDay.toString())} ${months[hijri.hMonth - 1]} ${_digitsFa(hijri.hYear.toString())} قمری';
+}
+
 String jalaliLabel(DateTime date) {
   const months = [
     'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
@@ -1005,6 +1017,8 @@ class _CalendarPageState extends State<CalendarPage> {
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(jalaliLabel(_selected!), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                  const SizedBox(height: 4),
+                  Text(hijriLabel(_selected!), style: TextStyle(color: Theme.of(context).colorScheme.secondary, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 10),
                   if (_loadingDay)
                     const Center(child: CircularProgressIndicator())
