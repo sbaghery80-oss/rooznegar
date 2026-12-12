@@ -68,9 +68,10 @@ jobs:
                         "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'")
           if dependency not in content:
               dep_match = re.search(r"(?m)^([ \t]*)dependencies\s*\{", content)
-              if not dep_match:
-                  raise SystemExit("Could not locate dependencies block in " + str(gradle_file))
-              content = content[:dep_match.end()] + "\n" + dep_match.group(1) + "    " + dependency + content[dep_match.end():]
+              if dep_match:
+                  content = content[:dep_match.end()] + "\n" + dep_match.group(1) + "    " + dependency + content[dep_match.end():]
+              else:
+                  content += "\ndependencies {\n    " + dependency + "\n}\n"
 
           gradle_file.write_text(content)
           print("Enabled core library desugaring in", gradle_file)
