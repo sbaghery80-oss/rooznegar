@@ -71,14 +71,16 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
     await prefs.setString(_key, jsonEncode(_items.map((e) => e.toJson()).toList()));
   }
 
-  Future<void> _add() async {
-    final titleController = TextEditingController();
-    TimeOfDay selected = const TimeOfDay(hour: 8, minute: 0);
+  Future<void> _add([_PlanItem? existing]) async {
+    final titleController = TextEditingController(text: existing?.title ?? '');
+    TimeOfDay selected = existing == null
+        ? const TimeOfDay(hour: 8, minute: 0)
+        : TimeOfDay(hour: existing.minute ~/ 60, minute: existing.minute % 60);
     final result = await showDialog<_PlanItem>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: const Text('افزودن به برنامه فردا'),
+          title: Text(existing == null ? 'افزودن به برنامه فردا' : 'ویرایش برنامه'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -120,7 +122,10 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
     );
     titleController.dispose();
     if (result != null) {
-      setState(() => _items.add(result));
+      setState(() {
+        if (existing != null) _items.remove(existing);
+        _items.add(result);
+      });
       _items.sort((a, b) => a.minute.compareTo(b.minute));
       await _save();
     }
@@ -180,7 +185,13 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                         leading: CircleAvatar(child: Text(_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0')))),
                         title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: Text('${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}'),
-                        trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(item)),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'ویرایش', onPressed: () => _add(item)),
+                            IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'حذف', onPressed: () => _delete(item)),
+                          ],
+                        ),
                       ),
                     )),
                 ],
