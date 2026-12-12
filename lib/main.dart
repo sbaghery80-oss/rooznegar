@@ -235,7 +235,7 @@ class _MainScreenState extends State<MainScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        LinearProgressIndicator(value: percent, minHeight: 7, borderRadius: BorderRadius.circular(8)),
+        LinearProgressIndicator(value: percent.toDouble(), minHeight: 7, borderRadius: BorderRadius.circular(8)),
         const SizedBox(height: 8),
         SegmentedButton<bool>(
           segments: const [
