@@ -485,3 +485,144 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     );
   }
 }
+
+
+class ReportsOverviewPage extends StatefulWidget {
+  const ReportsOverviewPage({super.key});
+
+  @override
+  State<ReportsOverviewPage> createState() => _ReportsOverviewPageState();
+}
+
+class _ReportsOverviewPageState extends State<ReportsOverviewPage> {
+  bool _loading = true;
+  String _period = 'week';
+  Map<String, Duration> _totals = {};
+  Duration _overall = Duration.zero;
+  int _activityCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final now = DateTime.now();
+    final start = _period == 'week'
+        ? DateTime(now.year, now.month, now.day).subtract(const Duration(days: 6))
+        : DateTime(now.year, now.month, 1);
+    final totals = <String, Duration>{};
+    var overall = Duration.zero;
+    var count = 0;
+    for (final key in prefs.getKeys().where((key) => key.startsWith('rooznegar.activities.'))) {
+      final rawDate = key.substring('rooznegar.activities.'.length);
+      DateTime date;
+      try {
+        date = DateTime.parse(rawDate);
+      } catch (_) {
+        continue;
+      }
+      if (date.isBefore(start) || date.isAfter(DateTime(now.year, now.month, now.day))) continue;
+      final raw = prefs.getString(key);
+      if (raw == null) continue;
+      try {
+        final decoded = jsonDecode(raw) as List;
+        for (final row in decoded.whereType<Map>()) {
+          final activity = _Activity.fromJson(row);
+          if (activity.duration.isNegative || activity.duration == Duration.zero) continue;
+          final category = activity.category.trim().isEmpty ? 'بدون دسته‌بندی' : activity.category.trim();
+          totals[category] = (totals[category] ?? Duration.zero) + activity.duration;
+          overall += activity.duration;
+          count++;
+        }
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() {
+      _totals = totals;
+      _overall = overall;
+      _activityCount = count;
+      _loading = false;
+    });
+  }
+
+  String _duration(Duration value) {
+    final hours = value.inHours;
+    final minutes = value.inMinutes.remainder(60);
+    return '${_digitsFa(hours.toString())} ساعت و ${_digitsFa(minutes.toString())} دقیقه';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('گزارش‌های عملکرد')),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: 'week', label: Text('هفت روز اخیر')),
+                      ButtonSegment(value: 'month', label: Text('ماه جاری')),
+                    ],
+                    selected: {_period},
+                    onSelectionChanged: (value) {
+                      setState(() {
+                        _period = value.first;
+                        _loading = true;
+                      });
+                      _load();
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('مجموع زمان فعالیت‌ها', style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 8),
+                        Text(_duration(_overall), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.primary)),
+                        const SizedBox(height: 4),
+                        Text('${_digitsFa(_activityCount.toString())} فعالیت ثبت‌شده'),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('زمان به تفکیک دسته‌بندی', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  if (_totals.isEmpty)
+                    const Card(child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Text('در این بازه هنوز فعالیتی ثبت نشده است.', textAlign: TextAlign.center),
+                    ))
+                  else
+                    ..._totals.entries.toList()
+                      ..sort((a, b) => b.value.compareTo(a.value))
+                      ..map((entry) => Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.pie_chart_outline),
+                          title: Text(entry.key),
+                          trailing: Text(_duration(entry.value), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                      )),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+String _digitsFa(String value) {
+  const en = '0123456789';
+  const fa = '۰۱۲۳۴۵۶۷۸۹';
+  for (var i = 0; i < en.length; i++) {
+    value = value.replaceAll(en[i], fa[i]);
+  }
+  return value;
+}
