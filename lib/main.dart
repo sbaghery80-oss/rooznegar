@@ -181,170 +181,168 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _homePage() {
     final completed = _tasks.where((task) => task.done).length;
-    final percent = _tasks.isEmpty ? 0 : completed / _tasks.length;
+    final total = _tasks.length;
+    final percent = total == 0 ? 0.0 : completed / total;
+    final scheme = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [
-                Theme.of(context).colorScheme.primary,
-                Theme.of(context).colorScheme.secondary,
-              ],
-            ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('هر روز، یک قدم بهتر',
-                  style: TextStyle(color: Colors.white70, fontSize: 13)),
-              const SizedBox(height: 8),
-              const Text('سلام، روزت بخیر',
-                  style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text(_todayLabel(),
-                  style: const TextStyle(color: Colors.white, fontSize: 12)),
-              const SizedBox(height: 14),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFE3A0), size: 30),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Row(
-                  children: [
-                    Icon(Icons.auto_awesome, color: Color(0xFFC39A3B)),
-                    SizedBox(width: 8),
-                    Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ],
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, height: 1.8, fontWeight: FontWeight.w600),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'ارزش هر انسانی به اندازه چیزی است که آن را نیکو انجام می‌دهد.',
-                  style: TextStyle(height: 1.8),
-                ),
-                SizedBox(height: 6),
-                Text('نهج‌البلاغه؛ انتساب و شماره‌گذاری نیازمند تطبیق با نسخه منتخب است.',
-                    style: TextStyle(fontSize: 11, color: Colors.grey)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
+        _homeWelcomeCard(scheme),
+        const SizedBox(height: 18),
+        _wisdomCard(scheme),
+        const SizedBox(height: 22),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('کارهای امروز', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            Text('${(percent * 100).round()}٪ انجام‌شده'),
+            Expanded(child: Text('کارهای امروز', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+            Text('\${_persianDigits('$completed از $total')} انجام‌شده', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
           ],
-        ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(value: percent.toDouble(), minHeight: 7, borderRadius: BorderRadius.circular(8)),
-        const SizedBox(height: 8),
-        SegmentedButton<bool>(
-          segments: const [
-            ButtonSegment(value: false, label: Text('فهرست کارها'), icon: Icon(Icons.checklist)),
-            ButtonSegment(value: true, label: Text('برنامه ساعتی'), icon: Icon(Icons.schedule)),
-          ],
-          selected: {_hourlyMode},
-          onSelectionChanged: (value) => setState(() => _hourlyMode = value.first),
         ),
         const SizedBox(height: 10),
-        if (_hourlyMode)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('نمای برنامه ساعتی در مرحله بعد تکمیل می‌شود. فعلاً می‌توانی کارها را در فهرست ثبت کنی.'),
-            ),
-          )
-        else if (_tasks.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 18),
-              child: Column(
-                children: [
-                  Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.edit_calendar_rounded,
-                        size: 36, color: Theme.of(context).colorScheme.primary),
-                  ),
-                  const SizedBox(height: 14),
-                  const Text('هنوز کاری ثبت نشده است',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  const SizedBox(height: 6),
-                  Text('برای شروع، کارهای موردنظرت را خودت اضافه کن.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade600, height: 1.7)),
-                  const SizedBox(height: 14),
-                  OutlinedButton.icon(
-                    onPressed: _addTask,
-                    icon: const Icon(Icons.add),
-                    label: const Text('افزودن اولین کار'),
-                  ),
-                ],
-              ),
-            ),
-          )
-        else
-          ..._tasks.asMap().entries.map((entry) {
-            final task = entry.value;
-            return Card(
-              child: CheckboxListTile(
-                value: task.done,
-                onChanged: (value) => setState(() => task.done = value ?? false),
-                title: Text(
-                  task.title,
-                  style: TextStyle(
-                    decoration: task.done ? TextDecoration.lineThrough : null,
-                    color: task.done ? Colors.grey : null,
-                  ),
-                ),
-                controlAffinity: ListTileControlAffinity.leading,
-              ),
-            );
-          }),
-        const SizedBox(height: 12),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.insights_outlined),
-            title: const Text('گزارش عملکرد امروز'),
-            subtitle: Text('$completed کار از ${_tasks.length} کار انجام شده است.'),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: scheme.primary.withValues(alpha: 0.08))),
+          child: Column(children: [
+            Row(children: [
+              Icon(Icons.insights_rounded, color: scheme.primary),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('پیشرفت روزانه', style: TextStyle(fontWeight: FontWeight.w700))),
+              Text('\${_persianDigits('\${(percent * 100).round()}')}٪', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800, fontSize: 17)),
+            ]),
+            const SizedBox(height: 12),
+            ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: percent, minHeight: 9, backgroundColor: scheme.primary.withValues(alpha: 0.09), color: scheme.primary)),
+          ]),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(16)),
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: ButtonStyle(visualDensity: VisualDensity.compact, textStyle: const WidgetStatePropertyAll(TextStyle(fontWeight: FontWeight.w700, fontSize: 12)), shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)))),
+            segments: const [
+              ButtonSegment(value: false, label: Text('فهرست کارها'), icon: Icon(Icons.checklist_rounded, size: 18)),
+              ButtonSegment(value: true, label: Text('برنامه ساعتی'), icon: Icon(Icons.schedule_rounded, size: 18)),
+            ],
+            selected: {_hourlyMode},
+            onSelectionChanged: (value) => setState(() => _hourlyMode = value.first),
           ),
+        ),
+        const SizedBox(height: 12),
+        if (_hourlyMode)
+          _emptyPanel(scheme, icon: Icons.schedule_rounded, title: 'برنامه ساعتی این روز خالی است', message: 'برنامه زمان‌بندی‌شده‌ات را از بخش ثبت فعالیت اضافه کن.', actionLabel: 'رفتن به ثبت فعالیت', onAction: () => setState(() => _tab = 2))
+        else if (_tasks.isEmpty)
+          _emptyPanel(scheme, icon: Icons.edit_calendar_rounded, title: 'هنوز کاری ثبت نشده است', message: 'فهرست امروزت را با کارهایی که خودت انتخاب می‌کنی بساز.', actionLabel: 'افزودن اولین کار', onAction: _addTask)
+        else
+          ..._tasks.map((task) => Container(
+            margin: const EdgeInsets.only(bottom: 9),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: task.done ? scheme.primary.withValues(alpha: 0.18) : Colors.black.withValues(alpha: 0.045))),
+            child: CheckboxListTile(
+              value: task.done,
+              onChanged: (value) => setState(() => task.done = value ?? false),
+              title: Text(task.title, style: TextStyle(fontWeight: FontWeight.w600, decoration: task.done ? TextDecoration.lineThrough : null, color: task.done ? Colors.grey : null)),
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: scheme.primary,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+            ),
+          )),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.055), borderRadius: BorderRadius.circular(18)),
+          child: Row(children: [
+            Icon(Icons.auto_graph_rounded, color: scheme.primary, size: 27),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('گزارش عملکرد امروز', style: TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text(total == 0 ? 'پس از ثبت کارها، روند پیشرفت اینجا نمایش داده می‌شود.' : '\${_persianDigits('$completed')} کار از \${_persianDigits('$total')} کار انجام شده است.', style: TextStyle(color: Colors.grey.shade700, height: 1.6)),
+            ])),
+            Icon(Icons.chevron_left_rounded, color: scheme.primary),
+          ]),
         ),
       ],
     );
+  }
+
+  Widget _homeWelcomeCard(ColorScheme scheme) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [scheme.primary, scheme.secondary]),
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: 0.20), blurRadius: 20, offset: const Offset(0, 9))],
+      ),
+      child: Stack(children: [
+        Positioned(left: -20, top: -34, child: Icon(Icons.mosque_rounded, size: 150, color: Colors.white.withValues(alpha: 0.075))),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.wb_sunny_outlined, color: Color(0xFFFFE6A6), size: 20),
+            const SizedBox(width: 8),
+            Text('هر روز، یک قدم بهتر', style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13, fontWeight: FontWeight.w600)),
+          ]),
+          const SizedBox(height: 15),
+          const Text('سلام، روزت بخیر', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          Text(_todayLabel(), style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12)),
+          const SizedBox(height: 18),
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.22)),
+          const SizedBox(height: 12),
+          Row(children: [
+            const Icon(Icons.spa_outlined, color: Color(0xFFFFE6A6), size: 19),
+            const SizedBox(width: 8),
+            Text('برای امروزت با آرامش برنامه‌ریزی کن', style: TextStyle(color: Colors.white.withValues(alpha: 0.94), fontSize: 12, fontWeight: FontWeight.w600)),
+          ]),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _wisdomCard(ColorScheme scheme) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: const Color(0xFFFFFCF4), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFD8BD7A).withValues(alpha: 0.5))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: const Color(0xFFD8BD7A).withValues(alpha: 0.20), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF9B762E))),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF604B25)))),
+          const Text('نهج‌البلاغه', style: TextStyle(fontSize: 11, color: Color(0xFF8A744B))),
+        ]),
+        const SizedBox(height: 14),
+        const Center(child: Text('قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 21, height: 2, fontWeight: FontWeight.w700, color: Color(0xFF463A25)))),
+        const SizedBox(height: 8),
+        const Text('ارزش هر انسانی به اندازه چیزی است که آن را نیکو انجام می‌دهد.', textAlign: TextAlign.center, style: TextStyle(height: 1.9, fontSize: 13, color: Color(0xFF65583F))),
+        const SizedBox(height: 10),
+        Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => setState(() => _tab = 4), icon: const Icon(Icons.bookmark_border_rounded, size: 18), label: const Text('آرشیو حکمت‌ها'), style: TextButton.styleFrom(foregroundColor: scheme.primary, visualDensity: VisualDensity.compact))),
+      ]),
+    );
+  }
+
+  Widget _emptyPanel(ColorScheme scheme, {required IconData icon, required String title, required String message, required String actionLabel, required VoidCallback onAction}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: scheme.primary.withValues(alpha: 0.10))),
+      child: Column(children: [
+        Container(width: 68, height: 68, decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.08), shape: BoxShape.circle), child: Icon(icon, size: 32, color: scheme.primary)),
+        const SizedBox(height: 14),
+        Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 7),
+        Text(message, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade600, height: 1.8, fontSize: 12)),
+        const SizedBox(height: 14),
+        OutlinedButton.icon(onPressed: onAction, icon: const Icon(Icons.add_rounded, size: 18), label: Text(actionLabel)),
+      ]),
+    );
+  }
+
+  String _persianDigits(String value) {
+    const english = '0123456789';
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    for (var i = 0; i < english.length; i++) {
+      value = value.replaceAll(english[i], persian[i]);
+    }
+    return value;
   }
 
   Widget _registerPage() {
