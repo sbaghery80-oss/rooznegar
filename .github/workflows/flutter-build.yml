@@ -1,1 +1,51 @@
 
+name: Build Rooznegar Android and Web
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android and Web folders
+        run: flutter create --platforms=android,web --project-name rooznegar .
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Build Web
+        run: flutter build web --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rooznegar-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: rooznegar-web-build
+          path: build/web/
