@@ -512,7 +512,15 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
         const Card(child: ListTile(leading: Icon(Icons.bookmark_outline), title: Text('آرشیو حکمت‌ها و علاقه‌مندی‌ها'), subtitle: Text('در نسخه بعدی اضافه می‌شود.'))),
-        const Card(child: ListTile(leading: Icon(Icons.notifications_outlined), title: Text('یادآورها و مناسبت‌ها'), subtitle: Text('در نسخه بعدی اضافه می‌شود.'))),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.notifications_outlined),
+            title: const Text('رویدادها و یادآورها'),
+            subtitle: const Text('ثبت جلسه، امتحان، تولد، سالگرد و اتفاق‌های آینده'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PersonalEventsPage())),
+          ),
+        ),
         const SizedBox(height: 8),
         Text('انتخاب پوسته', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
