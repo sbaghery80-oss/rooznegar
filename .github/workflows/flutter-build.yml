@@ -10,6 +10,10 @@ name: Build Rooznegar Android and Web
 permissions:
   contents: read
 
+concurrency:
+  group: rooznegar-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,6 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -31,6 +36,14 @@ jobs:
 
       - name: Generate Android and Web folders
         run: flutter create --platforms=android,web --project-name rooznegar .
+
+      - name: Cache Flutter packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: flutter-pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            flutter-pub-${{ runner.os }}-
 
       - name: Get dependencies
         run: flutter pub get
