@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'productivity_pages.dart';
 
 void main() {
   runApp(const RooznegarApp());
@@ -243,6 +244,16 @@ class _MainScreenState extends State<MainScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
       children: [
         _homeWelcomeCard(scheme),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: CircleAvatar(backgroundColor: scheme.primary.withValues(alpha: 0.10), child: Icon(Icons.event_note, color: scheme.primary)),
+            title: const Text('برنامه ساعتی فردا', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('کارهای فردایت را ساعت‌به‌ساعت تنظیم کن.'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TomorrowPlanPage())),
+          ),
+        ),
         const SizedBox(height: 18),
         _wisdomCard(scheme),
         const SizedBox(height: 22),
@@ -404,18 +415,24 @@ class _MainScreenState extends State<MainScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('ثبت فعالیت واقعی', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
-        const Card(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('در نسخه بعدی، ثبت ساعت شروع و پایان و تایمر فعالیت به این بخش افزوده می‌شود.'),
+        Text('گزارش عملکرد امروز', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        const Text('فعالیت‌هایی را که واقعاً انجام می‌دهی با تایمر یا ثبت دستی ثبت کن.'),
+        const SizedBox(height: 16),
+        Card(
+          child: ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.timer_outlined)),
+            title: const Text('ثبت زمان واقعی فعالیت‌ها', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('شروع و توقف تایمر، یا وارد کردن ساعت شروع و پایان به‌صورت دستی.'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityLogPage())),
           ),
         ),
+        const SizedBox(height: 10),
         FilledButton.icon(
-          onPressed: _addTask,
-          icon: const Icon(Icons.add),
-          label: const Text('افزودن کار به فهرست امروز'),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityLogPage())),
+          icon: const Icon(Icons.play_circle_outline),
+          label: const Text('ورود به گزارش عملکرد امروز'),
         ),
       ],
     );
