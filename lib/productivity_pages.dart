@@ -734,12 +734,12 @@ class _CategoryManagerPageState extends State<CategoryManagerPage> {
     await prefs.setStringList(_storageKey, _categories);
   }
 
-  Future<void> _add() async {
-    final controller = TextEditingController();
+  Future<void> _add([String? existing]) async {
+    final controller = TextEditingController(text: existing ?? '');
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('دسته‌بندی جدید'),
+        title: Text(existing == null ? 'دسته‌بندی جدید' : 'ویرایش دسته‌بندی'),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -748,14 +748,24 @@ class _CategoryManagerPageState extends State<CategoryManagerPage> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('افزودن')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(existing == null ? 'افزودن' : 'ذخیره'),
+          ),
         ],
       ),
     );
     controller.dispose();
     final name = value?.trim() ?? '';
-    if (name.isEmpty || _categories.contains(name)) return;
-    setState(() => _categories.add(name));
+    if (name.isEmpty || (_categories.contains(name) && name != existing)) return;
+    setState(() {
+      if (existing == null) {
+        _categories.add(name);
+      } else {
+        final index = _categories.indexOf(existing);
+        if (index >= 0) _categories[index] = name;
+      }
+    });
     await _save();
   }
 
@@ -790,10 +800,20 @@ class _CategoryManagerPageState extends State<CategoryManagerPage> {
                       child: ListTile(
                         leading: const Icon(Icons.label_outline),
                         title: Text(name),
-                        trailing: IconButton(
-                          tooltip: 'حذف دسته‌بندی',
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _delete(name),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'ویرایش دسته‌بندی',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _add(name),
+                            ),
+                            IconButton(
+                              tooltip: 'حذف دسته‌بندی',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => _delete(name),
+                            ),
+                          ],
                         ),
                       ),
                     )).toList(),
