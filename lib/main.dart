@@ -307,7 +307,24 @@ class _MainScreenState extends State<MainScreen> {
         ),
         const SizedBox(height: 12),
         if (_hourlyMode)
-          _emptyPanel(scheme, icon: Icons.schedule_rounded, title: 'برنامه ساعتی این روز خالی است', message: 'برنامه زمان‌بندی‌شده‌ات را از بخش ثبت فعالیت اضافه کن.', actionLabel: 'رفتن به ثبت فعالیت', onAction: () => setState(() => _tab = 2))
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(children: [
+                Icon(Icons.schedule_rounded, size: 38, color: scheme.primary),
+                const SizedBox(height: 8),
+                const Text('برنامه ساعتی فردا', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 6),
+                const Text('برنامه فردایت را ساعت‌به‌ساعت ثبت و مرور کن.', textAlign: TextAlign.center),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TomorrowPlanPage())),
+                  icon: const Icon(Icons.edit_calendar_outlined),
+                  label: const Text('مدیریت برنامه فردا'),
+                ),
+              ]),
+            ),
+          )
         else if (_tasks.isEmpty)
           _emptyPanel(scheme, icon: Icons.edit_calendar_rounded, title: 'هنوز کاری ثبت نشده است', message: 'فهرست امروزت را با کارهایی که خودت انتخاب می‌کنی بساز.', actionLabel: 'افزودن اولین کار', onAction: _addTask)
         else
