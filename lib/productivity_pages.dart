@@ -378,6 +378,15 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     }
   }
 
+  Map<String, Duration> _categoryTotals() {
+    final totals = <String, Duration>{};
+    for (final activity in _activities) {
+      final name = activity.category.trim().isEmpty ? 'بدون دسته‌بندی' : activity.category.trim();
+      totals[name] = (totals[name] ?? Duration.zero) + activity.duration;
+    }
+    return totals;
+  }
+
   String _duration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60);
@@ -435,6 +444,22 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                     title: const Text('مجموع زمان ثبت‌شده'),
                     subtitle: Text(_duration(total), style: const TextStyle(fontWeight: FontWeight.w700)),
                   )),
+                  const SizedBox(height: 8),
+                  const Text('زمان هر دسته‌بندی', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                  const SizedBox(height: 8),
+                  if (_activities.isNotEmpty)
+                    ..._categoryTotals().entries.map((entry) => Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.pie_chart_outline),
+                        title: Text(entry.key),
+                        trailing: Text(_duration(entry.value), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      ),
+                    ))
+                  else
+                    const Card(child: Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Text('پس از ثبت فعالیت‌ها، مجموع زمان هر دسته‌بندی اینجا نمایش داده می‌شود.', textAlign: TextAlign.center),
+                    )),
                   const SizedBox(height: 8),
                   const Text('فعالیت‌های ثبت‌شده', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                   const SizedBox(height: 8),
