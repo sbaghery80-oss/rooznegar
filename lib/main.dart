@@ -100,6 +100,7 @@ class _MainScreenState extends State<MainScreen> {
   bool _hourlyMode = false;
   // فهرست روزانه عمداً خالی آغاز می‌شود؛ کاربر فقط کارهای خودش را وارد می‌کند.
   final List<DailyTask> _tasks = [];
+  // کارهای هر روز به‌صورت جداگانه روی دستگاه ذخیره می‌شوند.
   bool _isLoadingTasks = true;
 
   @override
