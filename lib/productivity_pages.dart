@@ -389,6 +389,11 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     }
   }
 
+  Future<void> _deleteActivity(_Activity activity) async {
+    setState(() => _activities.remove(activity));
+    await _saveActivities();
+  }
+
   Map<String, Duration> _categoryTotals() {
     final totals = <String, Duration>{};
     for (final activity in _activities) {
@@ -488,6 +493,11 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                             '${activity.category.isEmpty ? '' : ' • ${activity.category}'}'
                             '\n${_duration(activity.duration)}'),
                         isThreeLine: true,
+                        trailing: IconButton(
+                          tooltip: 'حذف فعالیت',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _deleteActivity(activity),
+                        ),
                       ),
                     )),
                 ],
