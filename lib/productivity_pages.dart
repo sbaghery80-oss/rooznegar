@@ -721,7 +721,7 @@ class _CategoryManagerPageState extends State<CategoryManagerPage> {
 
 
 List<int> _jalaliParts(DateTime date) {
-  const monthDays = [0, 31, 62, 93, 124, 155, 186, 216, 246, 276, 306, 336];
+  const monthDays = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
   final gy = date.year;
   final gm = date.month;
   final gd = date.day;
