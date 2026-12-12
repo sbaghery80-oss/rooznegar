@@ -513,7 +513,7 @@ class _MainScreenState extends State<MainScreen> {
 
   String _todayLabel() {
     final now = DateTime.now();
-    return 'تاریخ میلادی دستگاه: ${now.year}/${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}';
+    return 'امروز: ${jalaliLabel(now)}';
   }
 }
 
