@@ -972,3 +972,244 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 }
+
+
+class _PersonalEvent {
+  _PersonalEvent({
+    required this.id,
+    required this.title,
+    required this.note,
+    required this.dateTime,
+    required this.repeatYearly,
+  });
+
+  final String id;
+  final String title;
+  final String note;
+  final DateTime dateTime;
+  final bool repeatYearly;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'note': note,
+    'dateTime': dateTime.toIso8601String(),
+    'repeatYearly': repeatYearly,
+  };
+
+  factory _PersonalEvent.fromJson(Map item) => _PersonalEvent(
+    id: item['id']?.toString() ?? DateTime.now().microsecondsSinceEpoch.toString(),
+    title: item['title']?.toString() ?? '',
+    note: item['note']?.toString() ?? '',
+    dateTime: DateTime.parse(item['dateTime'].toString()),
+    repeatYearly: item['repeatYearly'] == true,
+  );
+}
+
+class PersonalEventsPage extends StatefulWidget {
+  const PersonalEventsPage({super.key});
+
+  @override
+  State<PersonalEventsPage> createState() => _PersonalEventsPageState();
+}
+
+class _PersonalEventsPageState extends State<PersonalEventsPage> {
+  static const _storageKey = 'rooznegar.personal.events';
+  final List<_PersonalEvent> _events = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final raw = prefs.getString(_storageKey);
+      if (raw != null) {
+        _events
+          ..clear()
+          ..addAll((jsonDecode(raw) as List)
+              .whereType<Map>()
+              .map(_PersonalEvent.fromJson));
+        _events.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      }
+    } catch (_) {}
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _storageKey,
+      jsonEncode(_events.map((event) => event.toJson()).toList()),
+    );
+  }
+
+  Future<void> _edit([_PersonalEvent? existing]) async {
+    final titleController = TextEditingController(text: existing?.title ?? '');
+    final noteController = TextEditingController(text: existing?.note ?? '');
+    var date = existing?.dateTime ?? DateTime.now().add(const Duration(days: 1));
+    var time = TimeOfDay.fromDateTime(date);
+    var yearly = existing?.repeatYearly ?? false;
+
+    final result = await showDialog<_PersonalEvent>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: Text(existing == null ? 'رویداد جدید' : 'ویرایش رویداد'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(
+                controller: titleController,
+                autofocus: true,
+                textDirection: TextDirection.rtl,
+                decoration: const InputDecoration(labelText: 'عنوان رویداد'),
+              ),
+              TextField(
+                controller: noteController,
+                textDirection: TextDirection.rtl,
+                maxLines: 2,
+                decoration: const InputDecoration(labelText: 'توضیحات (اختیاری)'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: date,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                    helpText: 'تاریخ رویداد',
+                  );
+                  if (picked != null) refresh(() => date = DateTime(
+                    picked.year, picked.month, picked.day, time.hour, time.minute,
+                  ));
+                },
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(jalaliLabel(date)),
+              ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final picked = await showTimePicker(context: context, initialTime: time);
+                  if (picked != null) refresh(() {
+                    time = picked;
+                    date = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+                  });
+                },
+                icon: const Icon(Icons.access_time),
+                label: Text('ساعت: ${_clock(time)}'),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: yearly,
+                onChanged: (value) => refresh(() => yearly = value ?? false),
+                title: const Text('تکرار هر سال'),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('انصراف')),
+            FilledButton(
+              onPressed: () {
+                final title = titleController.text.trim();
+                if (title.isEmpty) return;
+                Navigator.pop(dialogContext, _PersonalEvent(
+                  id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+                  title: title,
+                  note: noteController.text.trim(),
+                  dateTime: date,
+                  repeatYearly: yearly,
+                ));
+              },
+              child: const Text('ذخیره'),
+            ),
+          ],
+        ),
+      ),
+    );
+    titleController.dispose();
+    noteController.dispose();
+    if (result == null) return;
+    setState(() {
+      if (existing != null) _events.removeWhere((event) => event.id == existing.id);
+      _events.add(result);
+      _events.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    });
+    await _save();
+  }
+
+  Future<void> _delete(_PersonalEvent event) async {
+    setState(() => _events.removeWhere((item) => item.id == event.id));
+    await _save();
+  }
+
+  String _eventDate(DateTime date) =>
+      '${jalaliLabel(date)}، ساعت ${_clock(TimeOfDay.fromDateTime(date))}';
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final upcoming = _events.where((event) =>
+      event.repeatYearly ||
+      event.dateTime.isAfter(now.subtract(const Duration(minutes: 1)))).toList();
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('رویدادها و یادآورها')),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _edit,
+          icon: const Icon(Icons.add),
+          label: const Text('رویداد جدید'),
+        ),
+        body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+              children: [
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'قرارها، امتحان‌ها، تولدها، سالگردها و هر اتفاق مهمی را اینجا ثبت کن. رویدادها روی همین دستگاه ذخیره می‌شوند.',
+                      style: TextStyle(height: 1.8),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (upcoming.isEmpty)
+                  const Card(child: Padding(
+                    padding: EdgeInsets.all(22),
+                    child: Text('هنوز رویدادی ثبت نکرده‌ای.', textAlign: TextAlign.center),
+                  ))
+                else
+                  ...upcoming.map((event) => Card(
+                    child: ListTile(
+                      leading: CircleAvatar(child: Icon(event.repeatYearly ? Icons.cake_outlined : Icons.event_available_outlined)),
+                      title: Text(event.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      subtitle: Text('${_eventDate(event.dateTime)}'
+                        '${event.note.isEmpty ? '' : '\n${event.note}'}'
+                        '${event.repeatYearly ? '\nتکرار سالانه' : ''}'),
+                      isThreeLine: event.note.isNotEmpty || event.repeatYearly,
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (value) {
+                          if (value == 'edit') _edit(event);
+                          if (value == 'delete') _delete(event);
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                          PopupMenuItem(value: 'delete', child: Text('حذف')),
+                        ],
+                      ),
+                    ),
+                  )),
+              ],
+            ),
+      ),
+    );
+  }
+}
