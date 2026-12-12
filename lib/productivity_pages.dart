@@ -62,6 +62,9 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
           ..clear()
           ..addAll(decoded.whereType<Map>().map(_PlanItem.fromJson));
         _items.sort((a, b) => a.minute.compareTo(b.minute));
+        for (final item in _items) {
+          await _schedulePlanReminder(item);
+        }
       } catch (_) {}
     }
     if (mounted) setState(() => _loading = false);
@@ -129,12 +132,31 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       });
       _items.sort((a, b) => a.minute.compareTo(b.minute));
       await _save();
+      await _schedulePlanReminder(result);
     }
+  }
+
+  String _planReminderId(_PlanItem item) =>
+      'plan.${_dateKey(_tomorrow)}.${item.minute}';
+
+  Future<void> _schedulePlanReminder(_PlanItem item) async {
+    final date = DateTime(
+      _tomorrow.year, _tomorrow.month, _tomorrow.day,
+      item.minute ~/ 60, item.minute % 60,
+    );
+    await ReminderService.schedule(
+      id: _planReminderId(item),
+      title: 'یادآوری برنامه روز',
+      body: item.title,
+      dateTime: date,
+      repeatYearly: false,
+    );
   }
 
   Future<void> _delete(_PlanItem item) async {
     setState(() => _items.remove(item));
     await _save();
+    await ReminderService.cancel(_planReminderId(item));
   }
 
   @override
