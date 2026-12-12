@@ -453,18 +453,13 @@ class _MainScreenState extends State<MainScreen> {
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityLogPage())),
           ),
         ),
-        const Card(
+        Card(
           child: ListTile(
-            leading: Icon(Icons.date_range),
-            title: Text('گزارش هفتگی'),
-            subtitle: Text('در مرحله بعد با تجمیع داده‌های روزانه فعال می‌شود.'),
-          ),
-        ),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.calendar_view_month),
-            title: Text('گزارش ماهانه'),
-            subtitle: Text('در مرحله بعد با تجمیع داده‌های روزانه فعال می‌شود.'),
+            leading: const CircleAvatar(child: Icon(Icons.insights_outlined)),
+            title: const Text('گزارش هفتگی و ماهانه', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('جمع زمان فعالیت‌های ثبت‌شده در این دستگاه'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsOverviewPage())),
           ),
         ),
       ],
