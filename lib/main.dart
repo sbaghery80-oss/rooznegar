@@ -17,6 +17,8 @@ class RooznegarApp extends StatefulWidget {
 
 class _RooznegarAppState extends State<RooznegarApp> {
   int _themeIndex = 0;
+  double _fontScale = 1.0;
+  bool _darkMode = false;
 
   @override
   void initState() {
@@ -27,7 +29,13 @@ class _RooznegarAppState extends State<RooznegarApp> {
   Future<void> _loadTheme() async {
     final preferences = await SharedPreferences.getInstance();
     final saved = preferences.getInt('rooznegar.theme') ?? 0;
-    if (mounted) setState(() => _themeIndex = saved.clamp(0, 4));
+    final savedScale = preferences.getDouble('rooznegar.fontScale') ?? 1.0;
+    final savedDark = preferences.getBool('rooznegar.darkMode') ?? false;
+    if (mounted) setState(() {
+      _themeIndex = saved.clamp(0, 4);
+      _fontScale = savedScale.clamp(0.9, 1.2);
+      _darkMode = savedDark;
+    });
   }
 
   static const List<ColorScheme> _themes = [
@@ -64,11 +72,36 @@ class _RooznegarAppState extends State<RooznegarApp> {
     await preferences.setInt('rooznegar.theme', index);
   }
 
+  Future<void> changeFontScale(double value) async {
+    setState(() => _fontScale = value);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setDouble('rooznegar.fontScale', value);
+  }
+
+  Future<void> changeDarkMode(bool value) async {
+    setState(() => _darkMode = value);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool('rooznegar.darkMode', value);
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'روزنگار',
       debugShowCheckedModeBanner: false,
+      themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(textScaler: TextScaler.linear(_fontScale)),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(seedColor: _themes[_themeIndex].primary, brightness: Brightness.dark),
+      ),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: _themes[_themeIndex],
@@ -87,6 +120,10 @@ class _RooznegarAppState extends State<RooznegarApp> {
       home: MainScreen(
         themeIndex: _themeIndex,
         onThemeChanged: changeTheme,
+        fontScale: _fontScale,
+        onFontScaleChanged: changeFontScale,
+        darkMode: _darkMode,
+        onDarkModeChanged: changeDarkMode,
       ),
     );
   }
@@ -103,10 +140,18 @@ class MainScreen extends StatefulWidget {
     super.key,
     required this.themeIndex,
     required this.onThemeChanged,
+    required this.fontScale,
+    required this.onFontScaleChanged,
+    required this.darkMode,
+    required this.onDarkModeChanged,
   });
 
   final int themeIndex;
   final ValueChanged<int> onThemeChanged;
+  final double fontScale;
+  final ValueChanged<double> onFontScaleChanged;
+  final bool darkMode;
+  final ValueChanged<bool> onDarkModeChanged;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -520,6 +565,31 @@ class _MainScreenState extends State<MainScreen> {
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PersonalEventsPage())),
           ),
+        ),
+        const SizedBox(height: 8),
+        const Divider(height: 28),
+        Text('نمایش برنامه', style: Theme.of(context).textTheme.titleMedium),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.dark_mode_outlined),
+          title: const Text('حالت تیره'),
+          value: widget.darkMode,
+          onChanged: widget.onDarkModeChanged,
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          const Icon(Icons.text_fields),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('اندازه نوشته‌ها')),
+          Text('${(widget.fontScale * 100).round()}٪'),
+        ]),
+        Slider(
+          min: 0.9,
+          max: 1.2,
+          divisions: 6,
+          value: widget.fontScale,
+          label: '${(widget.fontScale * 100).round()}٪',
+          onChanged: widget.onFontScaleChanged,
         ),
         const SizedBox(height: 8),
         Text('انتخاب پوسته', style: Theme.of(context).textTheme.titleMedium),
