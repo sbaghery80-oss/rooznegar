@@ -202,11 +202,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final pages = [
       _homePage(),
-      const SimplePage(
-        icon: Icons.calendar_month_outlined,
-        title: 'تقویم',
-        message: 'در نسخه بعدی، تقویم شمسی و قمری و پرونده هر روز اضافه می‌شود.',
-      ),
+      const CalendarPage(),
       _registerPage(),
       _reportsPage(),
       _morePage(),
