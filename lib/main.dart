@@ -18,6 +18,18 @@ class RooznegarApp extends StatefulWidget {
 class _RooznegarAppState extends State<RooznegarApp> {
   int _themeIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme();
+  }
+
+  Future<void> _loadTheme() async {
+    final preferences = await SharedPreferences.getInstance();
+    final saved = preferences.getInt('rooznegar.theme') ?? 0;
+    if (mounted) setState(() => _themeIndex = saved.clamp(0, 4));
+  }
+
   static const List<ColorScheme> _themes = [
     ColorScheme.light(
       primary: Color(0xFF087F8C),
@@ -46,7 +58,11 @@ class _RooznegarAppState extends State<RooznegarApp> {
     ),
   ];
 
-  void changeTheme(int index) => setState(() => _themeIndex = index);
+  Future<void> changeTheme(int index) async {
+    setState(() => _themeIndex = index);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setInt('rooznegar.theme', index);
+  }
 
   @override
   Widget build(BuildContext context) {
