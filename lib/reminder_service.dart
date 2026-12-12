@@ -85,6 +85,8 @@ class ReminderService {
           iOS: DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents:
             repeatYearly ? DateTimeComponents.dateAndTime : null,
       );
