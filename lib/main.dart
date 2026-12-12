@@ -608,7 +608,7 @@ class _MainScreenState extends State<MainScreen> {
 
   String _todayLabel() {
     final now = DateTime.now();
-    return 'امروز: ${jalaliLabel(now)}';
+    return 'امروز: ${jalaliLabel(now)} • ${hijriLabel(now)}';
   }
 }
 
