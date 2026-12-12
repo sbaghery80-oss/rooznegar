@@ -378,16 +378,16 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _addManual() async {
-    final titleController = TextEditingController();
-    final categoryController = TextEditingController();
-    TimeOfDay start = TimeOfDay.fromDateTime(DateTime.now().subtract(const Duration(hours: 1)));
-    TimeOfDay end = TimeOfDay.fromDateTime(DateTime.now());
+  Future<void> _addManual([_Activity? existing]) async {
+    final titleController = TextEditingController(text: existing?.title ?? '');
+    final categoryController = TextEditingController(text: existing?.category ?? '');
+    TimeOfDay start = TimeOfDay.fromDateTime(existing?.start ?? DateTime.now().subtract(const Duration(hours: 1)));
+    TimeOfDay end = TimeOfDay.fromDateTime(existing?.end ?? DateTime.now());
     final result = await showDialog<_Activity>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: const Text('ثبت دستی فعالیت'),
+          title: Text(existing == null ? 'ثبت دستی فعالیت' : 'ویرایش فعالیت'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: titleController, autofocus: true, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'عنوان فعالیت')),
             TextField(controller: categoryController, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'دسته‌بندی (اختیاری)')),
@@ -413,15 +413,15 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
               onPressed: () {
                 final title = titleController.text.trim();
                 if (title.isEmpty) return;
-                final now = DateTime.now();
-                var from = DateTime(now.year, now.month, now.day, start.hour, start.minute);
-                var to = DateTime(now.year, now.month, now.day, end.hour, end.minute);
+                final base = existing?.start ?? DateTime.now();
+                var from = DateTime(base.year, base.month, base.day, start.hour, start.minute);
+                var to = DateTime(base.year, base.month, base.day, end.hour, end.minute);
                 if (!to.isAfter(from)) to = to.add(const Duration(days: 1));
                 Navigator.pop(dialogContext, _Activity(
                   title: title, category: categoryController.text.trim(), start: from, end: to,
                 ));
               },
-              child: const Text('ثبت'),
+              child: Text(existing == null ? 'ثبت' : 'ذخیره تغییرات'),
             ),
           ],
         ),
@@ -430,7 +430,14 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     titleController.dispose();
     categoryController.dispose();
     if (result != null) {
-      setState(() => _activities.add(result));
+      setState(() {
+        if (existing == null) {
+          _activities.add(result);
+        } else {
+          final index = _activities.indexOf(existing);
+          if (index >= 0) _activities[index] = result;
+        }
+      });
       await _saveActivities();
     }
   }
@@ -539,10 +546,20 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                             '${activity.category.isEmpty ? '' : ' • ${activity.category}'}'
                             '\n${_duration(activity.duration)}'),
                         isThreeLine: true,
-                        trailing: IconButton(
-                          tooltip: 'حذف فعالیت',
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _deleteActivity(activity),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'ویرایش فعالیت',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _addManual(activity),
+                            ),
+                            IconButton(
+                              tooltip: 'حذف فعالیت',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => _deleteActivity(activity),
+                            ),
+                          ],
                         ),
                       ),
                     )),
