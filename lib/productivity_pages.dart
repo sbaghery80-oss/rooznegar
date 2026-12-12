@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'reminder_service.dart';
 import 'package:hijri_date/hijri.dart';
+import 'package:jalali_date/jalali_date.dart' as jalali;
+import 'package:iranian_holidays/iranian_holidays.dart';
 
 String _digitsFa(String value) {
   const en = '0123456789';
@@ -839,6 +841,7 @@ class _CalendarPageState extends State<CalendarPage> {
   List<_PlanItem> _dayPlan = [];
   List<_PersonalEvent> _dayEvents = [];
   List<String> _religiousEvents = [];
+  List<String> _iranianOccasions = [];
   int _activityCount = 0;
   bool _loadingDay = false;
 
@@ -892,6 +895,7 @@ class _CalendarPageState extends State<CalendarPage> {
     var dayPlan = <_PlanItem>[];
     var dayEvents = <_PersonalEvent>[];
     var religiousEvents = <String>[];
+    var iranianOccasions = <String>[];
     var count = 0;
     try {
       if (taskRaw != null) {
@@ -923,6 +927,16 @@ class _CalendarPageState extends State<CalendarPage> {
           .toList();
     } catch (_) {}
     try {
+      final source = OfflineHolidaySource();
+      final persianDate = jalali.PersianDate.fromGregorian(
+        date.year, date.month, date.day,
+      );
+      final holidayInfo = source.dayOf(persianDate);
+      iranianOccasions = holidayInfo.holidays
+          .map((holiday) => holiday.description)
+          .toList();
+    } catch (_) {}
+    try {
       if (eventsRaw != null) {
         dayEvents = (jsonDecode(eventsRaw) as List)
             .whereType<Map>()
@@ -942,6 +956,7 @@ class _CalendarPageState extends State<CalendarPage> {
       _dayPlan = dayPlan;
       _dayEvents = dayEvents;
       _religiousEvents = religiousEvents;
+      _iranianOccasions = iranianOccasions;
       _activityCount = count;
       _loadingDay = false;
     });
@@ -957,6 +972,7 @@ class _CalendarPageState extends State<CalendarPage> {
       _dayPlan = [];
       _dayEvents = [];
       _religiousEvents = [];
+      _iranianOccasions = [];
       _activityCount = 0;
     });
   }
@@ -1049,6 +1065,19 @@ class _CalendarPageState extends State<CalendarPage> {
                             style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
                           const SizedBox(width: 10),
                           Expanded(child: Text(item.title)),
+                        ]),
+                      )),
+                    ],
+                    if (_iranianOccasions.isNotEmpty) ...[
+                      const Divider(height: 18),
+                      const Text('مناسبت‌ها و تعطیلات رسمی ایران', style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      ..._iranianOccasions.toSet().map((event) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(children: [
+                          const Icon(Icons.flag_outlined, size: 17),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(event)),
                         ]),
                       )),
                     ],
