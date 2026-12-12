@@ -1,10 +1,34 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rooznegar/main.dart';
 
 void main() {
-  testWidgets('Rooznegar home screen loads', (tester) async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('Rooznegar home screen loads with an empty task list', (tester) async {
     await tester.pumpWidget(const RooznegarApp());
+    await tester.pumpAndSettle();
+
     expect(find.text('روزنگار'), findsOneWidget);
     expect(find.text('کارهای امروز'), findsOneWidget);
+    expect(find.text('هنوز کاری ثبت نشده است'), findsOneWidget);
+  });
+
+  testWidgets('bottom navigation opens the calendar and settings', (tester) async {
+    await tester.pumpWidget(const RooznegarApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تقویم'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تقویم'), findsWidgets);
+
+    await tester.tap(find.text('بیشتر'));
+    await tester.pumpAndSettle();
+    expect(find.text('مدیریت دسته‌بندی‌ها'), findsOneWidget);
+    expect(find.text('رویدادها و یادآورها'), findsOneWidget);
   });
 }
