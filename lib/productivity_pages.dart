@@ -24,13 +24,19 @@ String _clock(TimeOfDay time) =>
     '${_digitsFa(time.hour.toString().padLeft(2, '0'))}:${_digitsFa(time.minute.toString().padLeft(2, '0'))}';
 
 class _PlanItem {
-  _PlanItem(this.minute, this.title);
+  _PlanItem(this.minute, this.title, {this.category = ''});
   final int minute;
   final String title;
+  final String category;
 
-  Map<String, dynamic> toJson() => {'minute': minute, 'title': title};
-  factory _PlanItem.fromJson(Map item) =>
-      _PlanItem(item['minute'] as int, item['title']?.toString() ?? '');
+  Map<String, dynamic> toJson() => {
+    'minute': minute, 'title': title, 'category': category,
+  };
+  factory _PlanItem.fromJson(Map item) => _PlanItem(
+    item['minute'] as int,
+    item['title']?.toString() ?? '',
+    category: item['category']?.toString() ?? '',
+  );
 }
 
 class TomorrowPlanPage extends StatefulWidget {
@@ -80,6 +86,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
 
   Future<void> _add([_PlanItem? existing]) async {
     final titleController = TextEditingController(text: existing?.title ?? '');
+    final categoryController = TextEditingController(text: existing?.category ?? '');
     TimeOfDay selected = existing == null
         ? const TimeOfDay(hour: 8, minute: 0)
         : TimeOfDay(hour: existing.minute ~/ 60, minute: existing.minute % 60);
@@ -96,6 +103,11 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                 autofocus: true,
                 textDirection: TextDirection.rtl,
                 decoration: const InputDecoration(labelText: 'عنوان کار'),
+              ),
+              TextField(
+                controller: categoryController,
+                textDirection: TextDirection.rtl,
+                decoration: const InputDecoration(labelText: 'دسته‌بندی (اختیاری)'),
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
@@ -118,7 +130,11 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
               onPressed: () {
                 final title = titleController.text.trim();
                 if (title.isNotEmpty) {
-                  Navigator.pop(dialogContext, _PlanItem(selected.hour * 60 + selected.minute, title));
+                  Navigator.pop(dialogContext, _PlanItem(
+                    selected.hour * 60 + selected.minute,
+                    title,
+                    category: categoryController.text.trim(),
+                  ));
                 }
               },
               child: const Text('ذخیره'),
@@ -128,6 +144,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       ),
     );
     titleController.dispose();
+    categoryController.dispose();
     if (result != null) {
       if (existing != null) {
         await ReminderService.cancel(_planReminderId(existing));
@@ -213,7 +230,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                       child: ListTile(
                         leading: CircleAvatar(child: Text(_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0')))),
                         title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text('${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}'),
+                        subtitle: Text('${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}${item.category.isEmpty ? '' : ' • ${item.category}'}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
