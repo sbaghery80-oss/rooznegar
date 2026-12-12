@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'reminder_service.dart';
 
 String _digitsFa(String value) {
   const en = '0123456789';
@@ -1025,6 +1026,7 @@ class _PersonalEventsPageState extends State<PersonalEventsPage> {
   }
 
   Future<void> _load() async {
+    await ReminderService.initialize();
     final prefs = await SharedPreferences.getInstance();
     try {
       final raw = prefs.getString(_storageKey);
@@ -1035,6 +1037,15 @@ class _PersonalEventsPageState extends State<PersonalEventsPage> {
               .whereType<Map>()
               .map(_PersonalEvent.fromJson));
         _events.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+        for (final event in _events) {
+          await ReminderService.schedule(
+            id: event.id,
+            title: event.title,
+            body: event.note,
+            dateTime: event.dateTime,
+            repeatYearly: event.repeatYearly,
+          );
+        }
       }
     } catch (_) {}
     if (mounted) setState(() => _loading = false);
@@ -1140,11 +1151,19 @@ class _PersonalEventsPageState extends State<PersonalEventsPage> {
       _events.sort((a, b) => a.dateTime.compareTo(b.dateTime));
     });
     await _save();
+    await ReminderService.schedule(
+      id: result.id,
+      title: result.title,
+      body: result.note,
+      dateTime: result.dateTime,
+      repeatYearly: result.repeatYearly,
+    );
   }
 
   Future<void> _delete(_PersonalEvent event) async {
     setState(() => _events.removeWhere((item) => item.id == event.id));
     await _save();
+    await ReminderService.cancel(event.id);
   }
 
   String _eventDate(DateTime date) =>
@@ -1175,7 +1194,7 @@ class _PersonalEventsPageState extends State<PersonalEventsPage> {
                   child: Padding(
                     padding: EdgeInsets.all(16),
                     child: Text(
-                      'قرارها، امتحان‌ها، تولدها، سالگردها و هر اتفاق مهمی را اینجا ثبت کن. رویدادها روی همین دستگاه ذخیره می‌شوند.',
+                      'قرارها، امتحان‌ها، تولدها، سالگردها و هر اتفاق مهمی را ثبت کن. برای زمان رویداد، اعلان یادآوری روی گوشی تنظیم می‌شود؛ نمایش اعلان به اجازه اعلان‌های دستگاه بستگی دارد.',
                       style: TextStyle(height: 1.8),
                     ),
                   ),
