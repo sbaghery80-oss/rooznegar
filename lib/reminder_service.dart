@@ -33,8 +33,13 @@ class ReminderService {
   }
 
   static int _notificationId(String id) {
-    final value = int.tryParse(id) ?? id.hashCode;
-    return value.abs() % 2147483647;
+    final parsed = int.tryParse(id);
+    if (parsed != null) return parsed.abs() % 2147483647;
+    var hash = 0x811c9dc5;
+    for (final unit in id.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0x7fffffff;
+    }
+    return hash;
   }
 
   static Future<void> schedule({
