@@ -824,6 +824,8 @@ class _CalendarPageState extends State<CalendarPage> {
   late int _monthLength;
   DateTime? _selected;
   List<String> _tasks = [];
+  List<_PlanItem> _dayPlan = [];
+  List<_PersonalEvent> _dayEvents = [];
   int _activityCount = 0;
   bool _loadingDay = false;
 
@@ -871,7 +873,11 @@ class _CalendarPageState extends State<CalendarPage> {
     final prefs = await SharedPreferences.getInstance();
     final taskRaw = prefs.getString(_key('rooznegar.tasks', date));
     final activityRaw = prefs.getString(_key('rooznegar.activities', date));
+    final planRaw = prefs.getString(_key('rooznegar.plan', date));
+    final eventsRaw = prefs.getString('rooznegar.personal.events');
     var tasks = <String>[];
+    var dayPlan = <_PlanItem>[];
+    var dayEvents = <_PersonalEvent>[];
     var count = 0;
     try {
       if (taskRaw != null) {
@@ -885,9 +891,34 @@ class _CalendarPageState extends State<CalendarPage> {
     try {
       if (activityRaw != null) count = (jsonDecode(activityRaw) as List).length;
     } catch (_) {}
+    try {
+      if (planRaw != null) {
+        dayPlan = (jsonDecode(planRaw) as List)
+            .whereType<Map>()
+            .map(_PlanItem.fromJson)
+            .toList()
+          ..sort((a, b) => a.minute.compareTo(b.minute));
+      }
+    } catch (_) {}
+    try {
+      if (eventsRaw != null) {
+        dayEvents = (jsonDecode(eventsRaw) as List)
+            .whereType<Map>()
+            .map(_PersonalEvent.fromJson)
+            .where((event) => event.dateTime.year == date.year &&
+                event.dateTime.month == date.month &&
+                event.dateTime.day == date.day ||
+                event.repeatYearly &&
+                event.dateTime.month == date.month &&
+                event.dateTime.day == date.day)
+            .toList();
+      }
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
       _tasks = tasks;
+      _dayPlan = dayPlan;
+      _dayEvents = dayEvents;
       _activityCount = count;
       _loadingDay = false;
     });
@@ -900,6 +931,8 @@ class _CalendarPageState extends State<CalendarPage> {
       _calculateMonth();
       _selected = null;
       _tasks = [];
+      _dayPlan = [];
+      _dayEvents = [];
       _activityCount = 0;
     });
   }
@@ -979,6 +1012,33 @@ class _CalendarPageState extends State<CalendarPage> {
                     Text('کارهای ثبت‌شده: ${_digitsFa(_tasks.length.toString())}'),
                     const SizedBox(height: 4),
                     Text('فعالیت‌های ثبت‌شده: ${_digitsFa(_activityCount.toString())}'),
+                    if (_dayPlan.isNotEmpty) ...[
+                      const Divider(height: 18),
+                      const Text('برنامه ساعتی', style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      ..._dayPlan.map((item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(children: [
+                          Text('${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}',
+                            style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(item.title)),
+                        ]),
+                      )),
+                    ],
+                    if (_dayEvents.isNotEmpty) ...[
+                      const Divider(height: 18),
+                      const Text('رویدادها', style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      ..._dayEvents.map((event) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(children: [
+                          const Icon(Icons.event, size: 17),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text('${event.title} • ${_clock(TimeOfDay.fromDateTime(event.dateTime))}')),
+                        ]),
+                      )),
+                    ],
                     if (_tasks.isNotEmpty) ...[
                       const Divider(height: 18),
                       ..._tasks.map((task) => Padding(
