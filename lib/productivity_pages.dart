@@ -617,3 +617,104 @@ class _ReportsOverviewPageState extends State<ReportsOverviewPage> {
     );
   }
 }
+
+
+class CategoryManagerPage extends StatefulWidget {
+  const CategoryManagerPage({super.key});
+
+  @override
+  State<CategoryManagerPage> createState() => _CategoryManagerPageState();
+}
+
+class _CategoryManagerPageState extends State<CategoryManagerPage> {
+  static const _storageKey = 'rooznegar.user.categories';
+  final List<String> _categories = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    _categories
+      ..clear()
+      ..addAll(prefs.getStringList(_storageKey) ?? []);
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_storageKey, _categories);
+  }
+
+  Future<void> _add() async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('دسته‌بندی جدید'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(labelText: 'نام دسته‌بندی'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('افزودن')),
+        ],
+      ),
+    );
+    controller.dispose();
+    final name = value?.trim() ?? '';
+    if (name.isEmpty || _categories.contains(name)) return;
+    setState(() => _categories.add(name));
+    await _save();
+  }
+
+  Future<void> _delete(String name) async {
+    setState(() => _categories.remove(name));
+    await _save();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('مدیریت دسته‌بندی‌ها')),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _add,
+          icon: const Icon(Icons.add),
+          label: const Text('دسته‌بندی جدید'),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _categories.isEmpty
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(28),
+                      child: Text('هنوز دسته‌بندی‌ای نساخته‌ای. دسته‌بندی‌ها را مطابق نیاز خودت اضافه کن.', textAlign: TextAlign.center),
+                    ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                    children: _categories.map((name) => Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.label_outline),
+                        title: Text(name),
+                        trailing: IconButton(
+                          tooltip: 'حذف دسته‌بندی',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _delete(name),
+                        ),
+                      ),
+                    )).toList(),
+                  ),
+      ),
+    );
+  }
+}
