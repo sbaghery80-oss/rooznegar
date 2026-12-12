@@ -1196,7 +1196,9 @@ class _PersonalEventsPageState extends State<PersonalEventsPage> {
   }
 
   Future<void> _load() async {
-    await ReminderService.initialize();
+    try {
+      await ReminderService.initialize();
+    } catch (_) {}
     final prefs = await SharedPreferences.getInstance();
     try {
       final raw = prefs.getString(_storageKey);
