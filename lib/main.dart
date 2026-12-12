@@ -141,8 +141,9 @@ class _RooznegarAppState extends State<RooznegarApp> {
 }
 
 class DailyTask {
-  DailyTask(this.title, {this.done = false});
+  DailyTask(this.title, {this.done = false, this.category = ''});
   final String title;
+  final String category;
   bool done;
 }
 
@@ -200,6 +201,7 @@ class _MainScreenState extends State<MainScreen> {
             ..addAll(decoded.whereType<Map>().map((item) => DailyTask(
                   item['title']?.toString() ?? '',
                   done: item['done'] == true,
+                  category: item['category']?.toString() ?? '',
                 )).where((task) => task.title.isNotEmpty));
         }
       }
@@ -212,7 +214,7 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _saveTasks() async {
     final preferences = await SharedPreferences.getInstance();
     final data = _tasks
-        .map((task) => {'title': task.title, 'done': task.done})
+        .map((task) => {'title': task.title, 'done': task.done, 'category': task.category})
         .toList();
     await preferences.setString(_tasksStorageKey, jsonEncode(data));
   }
@@ -223,35 +225,87 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> _addTask() async {
-    final controller = TextEditingController();
-    final title = await showDialog<String>(
+    final titleController = TextEditingController();
+    final categoryController = TextEditingController();
+    final result = await showDialog<Map<String, String>>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('افزودن کار جدید'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textDirection: TextDirection.rtl,
-          decoration: const InputDecoration(hintText: 'عنوان کار را بنویسید'),
-          onSubmitted: (value) => Navigator.pop(context, value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('انصراف'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            controller: titleController,
+            autofocus: true,
+            textDirection: TextDirection.rtl,
+            decoration: const InputDecoration(labelText: 'عنوان کار'),
           ),
+          TextField(
+            controller: categoryController,
+            textDirection: TextDirection.rtl,
+            decoration: const InputDecoration(labelText: 'دسته‌بندی (اختیاری)'),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
+            onPressed: () => Navigator.pop(context, {
+              'title': titleController.text.trim(),
+              'category': categoryController.text.trim(),
+            }),
             child: const Text('ثبت'),
           ),
         ],
       ),
     );
-    if (title != null && title.trim().isNotEmpty) {
-      setState(() => _tasks.add(DailyTask(title.trim())));
+    titleController.dispose();
+    categoryController.dispose();
+    final title = result?['title'] ?? '';
+    if (title.isNotEmpty) {
+      setState(() => _tasks.add(DailyTask(title, category: result?['category'] ?? '')));
       await _saveTasks();
     }
-    controller.dispose();
+  }
+
+  Future<void> _editTask(DailyTask task) async {
+    final titleController = TextEditingController(text: task.title);
+    final categoryController = TextEditingController(text: task.category);
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('ویرایش کار'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: titleController, autofocus: true, textDirection: TextDirection.rtl,
+            decoration: const InputDecoration(labelText: 'عنوان کار')),
+          TextField(controller: categoryController, textDirection: TextDirection.rtl,
+            decoration: const InputDecoration(labelText: 'دسته‌بندی (اختیاری)')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(context, {
+            'title': titleController.text.trim(),
+            'category': categoryController.text.trim(),
+          }), child: const Text('ذخیره')),
+        ],
+      ),
+    );
+    titleController.dispose();
+    categoryController.dispose();
+    if (result == null || (result['title'] ?? '').isEmpty) return;
+    setState(() {
+      final index = _tasks.indexOf(task);
+      if (index >= 0) {
+        _tasks[index] = DailyTask(
+          result['title']!,
+          done: task.done,
+          category: result['category'] ?? '',
+        );
+      }
+    });
+    await _saveTasks();
+  }
+
+  Future<void> _deleteTask(DailyTask task) async {
+    setState(() => _tasks.remove(task));
+    await _saveTasks();
   }
 
   @override
@@ -391,6 +445,17 @@ class _MainScreenState extends State<MainScreen> {
               value: task.done,
               onChanged: (value) => _toggleTask(task, value),
               title: Text(task.title, style: TextStyle(fontWeight: FontWeight.w600, decoration: task.done ? TextDecoration.lineThrough : null, color: task.done ? Colors.grey : null)),
+              subtitle: task.category.isEmpty ? null : Text(task.category),
+              secondary: PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'edit') _editTask(task);
+                  if (value == 'delete') _deleteTask(task);
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                  PopupMenuItem(value: 'delete', child: Text('حذف')),
+                ],
+              ),
               controlAffinity: ListTileControlAffinity.leading,
               activeColor: scheme.primary,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
