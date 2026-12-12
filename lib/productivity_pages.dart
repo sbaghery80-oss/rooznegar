@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'reminder_service.dart';
-import 'package:hijri_date/hijri.dart';
+import 'package:hijri_date/hijri.dart' as hijri;
 import 'package:jalali_date/jalali_date.dart' as jalali;
 import 'package:iranian_holidays/iranian_holidays.dart';
 
@@ -827,7 +827,7 @@ String hijriLabel(DateTime date) {
     'جمادی‌الاول', 'جمادی‌الثانی', 'رجب', 'شعبان',
     'رمضان', 'شوال', 'ذی‌القعده', 'ذی‌الحجه',
   ];
-  final hijri = HijriDate.fromDate(date);
+  final hijri = hijri.HijriDate.fromDate(date);
   return '${_digitsFa(hijri.hDay.toString())} ${months[hijri.hMonth - 1]} ${_digitsFa(hijri.hYear.toString())} قمری';
 }
 
@@ -936,8 +936,8 @@ class _CalendarPageState extends State<CalendarPage> {
       }
     } catch (_) {}
     try {
-      final hijri = HijriDate.fromDate(date);
-      religiousEvents = IslamicEventsManager
+      final hijri = hijri.HijriDate.fromDate(date);
+      religiousEvents = hijri.IslamicEventsManager
           .getEventsInMonth(hijri.hMonth)
           .where((event) => event.days.contains(hijri.hDay))
           .map((event) => event.titleArabic)
