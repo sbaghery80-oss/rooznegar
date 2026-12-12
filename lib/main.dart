@@ -95,11 +95,8 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _tab = 0;
   bool _hourlyMode = false;
-  final List<DailyTask> _tasks = [
-    DailyTask('مطالعه و یادگیری'),
-    DailyTask('رسیدگی به کارهای شخصی'),
-    DailyTask('فعالیت‌های روزانه'),
-  ];
+  // فهرست روزانه عمداً خالی آغاز می‌شود؛ کاربر فقط کارهای خودش را وارد می‌کند.
+  final List<DailyTask> _tasks = [];
 
   Future<void> _addTask() async {
     final controller = TextEditingController();
@@ -150,7 +147,7 @@ class _MainScreenState extends State<MainScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('روزنگار', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: const Text('روزنگار', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.2)),
           actions: [
             IconButton(
               tooltip: 'افزودن کار',
@@ -188,12 +185,46 @@ class _MainScreenState extends State<MainScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
       children: [
-        Text(
-          'امروز، فرصتی تازه برای بهتر شدن',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [
+                Theme.of(context).colorScheme.primary,
+                Theme.of(context).colorScheme.secondary,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('هر روز، یک قدم بهتر',
+                  style: TextStyle(color: Colors.white70, fontSize: 13)),
+              const SizedBox(height: 8),
+              const Text('سلام، روزت بخیر',
+                  style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Text(_todayLabel(),
+                  style: const TextStyle(color: Colors.white, fontSize: 12)),
+              const SizedBox(height: 14),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFE3A0), size: 30),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 6),
-        Text(_todayLabel(), style: TextStyle(color: Colors.grey.shade700)),
         const SizedBox(height: 16),
         Card(
           child: Padding(
@@ -254,7 +285,38 @@ class _MainScreenState extends State<MainScreen> {
             ),
           )
         else if (_tasks.isEmpty)
-          const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('هنوز کاری ثبت نکرده‌ای.')))
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 18),
+              child: Column(
+                children: [
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.edit_calendar_rounded,
+                        size: 36, color: Theme.of(context).colorScheme.primary),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('هنوز کاری ثبت نشده است',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const SizedBox(height: 6),
+                  Text('برای شروع، کارهای موردنظرت را خودت اضافه کن.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey.shade600, height: 1.7)),
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: _addTask,
+                    icon: const Icon(Icons.add),
+                    label: const Text('افزودن اولین کار'),
+                  ),
+                ],
+              ),
+            ),
+          )
         else
           ..._tasks.asMap().entries.map((entry) {
             final task = entry.value;
