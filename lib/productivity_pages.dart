@@ -126,6 +126,9 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
     );
     titleController.dispose();
     if (result != null) {
+      if (existing != null) {
+        await ReminderService.cancel(_planReminderId(existing));
+      }
       setState(() {
         if (existing != null) _items.remove(existing);
         _items.add(result);
