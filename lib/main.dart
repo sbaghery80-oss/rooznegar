@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const RooznegarApp());
@@ -97,6 +100,53 @@ class _MainScreenState extends State<MainScreen> {
   bool _hourlyMode = false;
   // فهرست روزانه عمداً خالی آغاز می‌شود؛ کاربر فقط کارهای خودش را وارد می‌کند.
   final List<DailyTask> _tasks = [];
+  bool _isLoadingTasks = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTasks();
+  }
+
+  String get _tasksStorageKey {
+    final now = DateTime.now();
+    final date = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    return 'rooznegar.tasks.$date';
+  }
+
+  Future<void> _loadTasks() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final raw = preferences.getString(_tasksStorageKey);
+      if (raw != null) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          _tasks
+            ..clear()
+            ..addAll(decoded.whereType<Map>().map((item) => DailyTask(
+                  item['title']?.toString() ?? '',
+                  done: item['done'] == true,
+                )).where((task) => task.title.isNotEmpty));
+        }
+      }
+    } catch (_) {
+      // If saved data is unreadable, keep the list empty rather than crash.
+    }
+    if (mounted) setState(() => _isLoadingTasks = false);
+  }
+
+  Future<void> _saveTasks() async {
+    final preferences = await SharedPreferences.getInstance();
+    final data = _tasks
+        .map((task) => {'title': task.title, 'done': task.done})
+        .toList();
+    await preferences.setString(_tasksStorageKey, jsonEncode(data));
+  }
+
+  Future<void> _toggleTask(DailyTask task, bool? value) async {
+    setState(() => task.done = value ?? false);
+    await _saveTasks();
+  }
 
   Future<void> _addTask() async {
     final controller = TextEditingController();
@@ -125,6 +175,7 @@ class _MainScreenState extends State<MainScreen> {
     );
     if (title != null && title.trim().isNotEmpty) {
       setState(() => _tasks.add(DailyTask(title.trim())));
+      await _saveTasks();
     }
     controller.dispose();
   }
@@ -184,6 +235,9 @@ class _MainScreenState extends State<MainScreen> {
     final total = _tasks.length;
     final percent = total == 0 ? 0.0 : completed / total;
     final scheme = Theme.of(context).colorScheme;
+    if (_isLoadingTasks) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
       children: [
@@ -238,7 +292,7 @@ class _MainScreenState extends State<MainScreen> {
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: task.done ? scheme.primary.withValues(alpha: 0.18) : Colors.black.withValues(alpha: 0.045))),
             child: CheckboxListTile(
               value: task.done,
-              onChanged: (value) => setState(() => task.done = value ?? false),
+              onChanged: (value) => _toggleTask(task, value),
               title: Text(task.title, style: TextStyle(fontWeight: FontWeight.w600, decoration: task.done ? TextDecoration.lineThrough : null, color: task.done ? Colors.grey : null)),
               controlAffinity: ListTileControlAffinity.leading,
               activeColor: scheme.primary,
