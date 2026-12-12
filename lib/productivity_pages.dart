@@ -827,8 +827,8 @@ String hijriLabel(DateTime date) {
     'جمادی‌الاول', 'جمادی‌الثانی', 'رجب', 'شعبان',
     'رمضان', 'شوال', 'ذی‌القعده', 'ذی‌الحجه',
   ];
-  final hijri = hijri.HijriDate.fromDate(date);
-  return '${_digitsFa(hijri.hDay.toString())} ${months[hijri.hMonth - 1]} ${_digitsFa(hijri.hYear.toString())} قمری';
+  final hijriDate = hijri.HijriDate.fromDate(date);
+  return '${_digitsFa(hijriDate.hDay.toString())} ${months[hijriDate.hMonth - 1]} ${_digitsFa(hijriDate.hYear.toString())} قمری';
 }
 
 String jalaliLabel(DateTime date) {
@@ -936,10 +936,10 @@ class _CalendarPageState extends State<CalendarPage> {
       }
     } catch (_) {}
     try {
-      final hijri = hijri.HijriDate.fromDate(date);
+      final hijriDate = hijri.HijriDate.fromDate(date);
       religiousEvents = hijri.IslamicEventsManager
-          .getEventsInMonth(hijri.hMonth)
-          .where((event) => event.days.contains(hijri.hDay))
+          .getEventsInMonth(hijriDate.hMonth)
+          .where((event) => event.days.contains(hijriDate.hDay))
           .map((event) => event.titleArabic)
           .toList();
     } catch (_) {}
