@@ -439,15 +439,34 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _reportsPage() {
-    final completed = _tasks.where((task) => task.done).length;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('گزارش عملکرد', style: Theme.of(context).textTheme.titleLarge),
+        Text('گزارش‌ها', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
-        Card(child: ListTile(leading: const Icon(Icons.today), title: const Text('گزارش امروز'), subtitle: Text('$completed از ${_tasks.length} کار انجام شده است.'))),
-        const Card(child: ListTile(leading: Icon(Icons.date_range), title: Text('گزارش هفتگی'), subtitle: Text('پس از اضافه شدن ذخیره‌سازی اطلاعات فعال می‌شود.'))),
-        const Card(child: ListTile(leading: Icon(Icons.calendar_view_month), title: Text('گزارش ماهانه'), subtitle: Text('پس از اضافه شدن ذخیره‌سازی اطلاعات فعال می‌شود.'))),
+        Card(
+          child: ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.today_outlined)),
+            title: const Text('گزارش عملکرد امروز', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('فعالیت‌ها، تایمر و مجموع زمان دسته‌بندی‌ها'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityLogPage())),
+          ),
+        ),
+        const Card(
+          child: ListTile(
+            leading: Icon(Icons.date_range),
+            title: Text('گزارش هفتگی'),
+            subtitle: Text('در مرحله بعد با تجمیع داده‌های روزانه فعال می‌شود.'),
+          ),
+        ),
+        const Card(
+          child: ListTile(
+            leading: Icon(Icons.calendar_view_month),
+            title: Text('گزارش ماهانه'),
+            subtitle: Text('در مرحله بعد با تجمیع داده‌های روزانه فعال می‌شود.'),
+          ),
+        ),
       ],
     );
   }
