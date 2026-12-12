@@ -718,3 +718,236 @@ class _CategoryManagerPageState extends State<CategoryManagerPage> {
     );
   }
 }
+
+
+List<int> _jalaliParts(DateTime date) {
+  const monthDays = [0, 31, 62, 93, 124, 155, 186, 216, 246, 276, 306, 336];
+  final gy = date.year;
+  final gm = date.month;
+  final gd = date.day;
+  final gy2 = gm > 2 ? gy + 1 : gy;
+  var days = 355666 +
+      365 * gy +
+      (gy2 + 3) ~/ 4 -
+      (gy2 + 99) ~/ 100 +
+      (gy2 + 399) ~/ 400 +
+      gd +
+      monthDays[gm - 1];
+  var jy = -1595 + 33 * (days ~/ 12053);
+  days %= 12053;
+  jy += 4 * (days ~/ 1461);
+  days %= 1461;
+  if (days > 365) {
+    jy += (days - 1) ~/ 365;
+    days = (days - 1) % 365;
+  }
+  int jm;
+  int jd;
+  if (days < 186) {
+    jm = 1 + days ~/ 31;
+    jd = 1 + days % 31;
+  } else {
+    jm = 7 + (days - 186) ~/ 30;
+    jd = 1 + (days - 186) % 30;
+  }
+  return [jy, jm, jd];
+}
+
+String _jalaliLabel(DateTime date) {
+  const months = [
+    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+  ];
+  final parts = _jalaliParts(date);
+  return '${_digitsFa(parts[2].toString())} ${months[parts[1] - 1]} ${_digitsFa(parts[0].toString())}';
+}
+
+class CalendarPage extends StatefulWidget {
+  const CalendarPage({super.key});
+
+  @override
+  State<CalendarPage> createState() => _CalendarPageState();
+}
+
+class _CalendarPageState extends State<CalendarPage> {
+  DateTime _anchor = DateTime.now();
+  late DateTime _firstDay;
+  late int _year;
+  late int _month;
+  late int _monthLength;
+  DateTime? _selected;
+  List<String> _tasks = [];
+  int _activityCount = 0;
+  bool _loadingDay = false;
+
+  static const _months = [
+    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+  ];
+  static const _weekdays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateMonth();
+    _selected = DateTime.now();
+    _loadSelectedDay();
+  }
+
+  void _calculateMonth() {
+    final parts = _jalaliParts(_anchor);
+    _year = parts[0];
+    _month = parts[1];
+    var first = DateTime(_anchor.year, _anchor.month, _anchor.day);
+    for (var i = 0; i < 32; i++) {
+      final current = _jalaliParts(first);
+      if (current[0] == _year && current[1] == _month && current[2] == 1) break;
+      first = first.subtract(const Duration(days: 1));
+    }
+    _firstDay = first;
+    var length = 0;
+    for (var i = 0; i < 32; i++) {
+      final current = _jalaliParts(first.add(Duration(days: i)));
+      if (current[0] != _year || current[1] != _month) break;
+      length++;
+    }
+    _monthLength = length;
+  }
+
+  String _key(String prefix, DateTime date) =>
+      '$prefix.${_dateKey(date)}';
+
+  Future<void> _loadSelectedDay() async {
+    final date = _selected;
+    if (date == null) return;
+    setState(() => _loadingDay = true);
+    final prefs = await SharedPreferences.getInstance();
+    final taskRaw = prefs.getString(_key('rooznegar.tasks', date));
+    final activityRaw = prefs.getString(_key('rooznegar.activities', date));
+    var tasks = <String>[];
+    var count = 0;
+    try {
+      if (taskRaw != null) {
+        tasks = (jsonDecode(taskRaw) as List)
+            .whereType<Map>()
+            .map((item) => item['title']?.toString() ?? '')
+            .where((title) => title.isNotEmpty)
+            .toList();
+      }
+    } catch (_) {}
+    try {
+      if (activityRaw != null) count = (jsonDecode(activityRaw) as List).length;
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _tasks = tasks;
+      _activityCount = count;
+      _loadingDay = false;
+    });
+  }
+
+  void _moveMonth(int amount) {
+    final next = _firstDay.add(Duration(days: amount > 0 ? _monthLength + 1 : -2));
+    setState(() {
+      _anchor = next;
+      _calculateMonth();
+      _selected = null;
+      _tasks = [];
+      _activityCount = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final offset = (_firstDay.weekday + 1) % 7;
+    final cellCount = ((offset + _monthLength + 6) ~/ 7) * 7;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              IconButton(onPressed: () => _moveMonth(-1), icon: const Icon(Icons.chevron_right)),
+              Expanded(
+                child: Text('${_months[_month - 1]} ${_digitsFa(_year.toString())}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+              ),
+              IconButton(onPressed: () => _moveMonth(1), icon: const Icon(Icons.chevron_left)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: _weekdays.map((day) => Expanded(
+              child: Center(child: Text(day.substring(0, day.length > 3 ? 3 : day.length),
+                style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700))),
+            )).toList(),
+          ),
+          const SizedBox(height: 8),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: cellCount,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7, mainAxisSpacing: 5, crossAxisSpacing: 5, childAspectRatio: 0.92,
+            ),
+            itemBuilder: (context, index) {
+              final dayNumber = index - offset + 1;
+              if (dayNumber < 1 || dayNumber > _monthLength) return const SizedBox.shrink();
+              final date = _firstDay.add(Duration(days: dayNumber - 1));
+              final selected = _selected != null &&
+                  _selected!.year == date.year && _selected!.month == date.month && _selected!.day == date.day;
+              final today = DateTime.now();
+              final isToday = today.year == date.year && today.month == date.month && today.day == date.day;
+              return InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  setState(() => _selected = date);
+                  _loadSelectedDay();
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: selected ? Theme.of(context).colorScheme.primary : (isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.10) : Colors.white),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: selected ? Theme.of(context).colorScheme.primary : Colors.black12),
+                  ),
+                  child: Center(child: Text(_digitsFa(dayNumber.toString()),
+                    style: TextStyle(fontWeight: FontWeight.w800, color: selected ? Colors.white : null))),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          if (_selected != null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_jalaliLabel(_selected!), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                  const SizedBox(height: 10),
+                  if (_loadingDay)
+                    const Center(child: CircularProgressIndicator())
+                  else ...[
+                    Text('کارهای ثبت‌شده: ${_digitsFa(_tasks.length.toString())}'),
+                    const SizedBox(height: 4),
+                    Text('فعالیت‌های ثبت‌شده: ${_digitsFa(_activityCount.toString())}'),
+                    if (_tasks.isNotEmpty) ...[
+                      const Divider(height: 18),
+                      ..._tasks.map((task) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(children: [const Icon(Icons.circle, size: 6), const SizedBox(width: 8), Expanded(child: Text(task))]),
+                      )),
+                    ],
+                  ],
+                ]),
+              ),
+            ),
+          const SizedBox(height: 8),
+          const Text('تاریخ‌های این تقویم بر پایه تقویم شمسی محاسبه می‌شوند.', textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, color: Colors.grey)),
+        ],
+      ),
+    );
+  }
+}
