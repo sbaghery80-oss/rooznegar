@@ -194,7 +194,7 @@ class _MainScreenState extends State<MainScreen> {
         Row(
           children: [
             Expanded(child: Text('کارهای امروز', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
-            Text('\${_persianDigits('$completed از $total')} انجام‌شده', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
+            Text('${_persianDigits('$completed از $total')} انجام‌شده', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
           ],
         ),
         const SizedBox(height: 10),
@@ -206,7 +206,7 @@ class _MainScreenState extends State<MainScreen> {
               Icon(Icons.insights_rounded, color: scheme.primary),
               const SizedBox(width: 8),
               const Expanded(child: Text('پیشرفت روزانه', style: TextStyle(fontWeight: FontWeight.w700))),
-              Text('\${_persianDigits('\${(percent * 100).round()}')}٪', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800, fontSize: 17)),
+              Text('${_persianDigits('${(percent * 100).round()}')}٪', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800, fontSize: 17)),
             ]),
             const SizedBox(height: 12),
             ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: percent, minHeight: 9, backgroundColor: scheme.primary.withValues(alpha: 0.09), color: scheme.primary)),
@@ -255,7 +255,7 @@ class _MainScreenState extends State<MainScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('گزارش عملکرد امروز', style: TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              Text(total == 0 ? 'پس از ثبت کارها، روند پیشرفت اینجا نمایش داده می‌شود.' : '\${_persianDigits('$completed')} کار از \${_persianDigits('$total')} کار انجام شده است.', style: TextStyle(color: Colors.grey.shade700, height: 1.6)),
+              Text(total == 0 ? 'پس از ثبت کارها، روند پیشرفت اینجا نمایش داده می‌شود.' : '${_persianDigits('$completed')} کار از ${_persianDigits('$total')} کار انجام شده است.', style: TextStyle(color: Colors.grey.shade700, height: 1.6)),
             ])),
             Icon(Icons.chevron_left_rounded, color: scheme.primary),
           ]),
