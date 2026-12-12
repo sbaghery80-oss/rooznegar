@@ -489,7 +489,15 @@ class _MainScreenState extends State<MainScreen> {
       children: [
         Text('تنظیمات و امکانات', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
-        const Card(child: ListTile(leading: Icon(Icons.category_outlined), title: Text('مدیریت دسته‌بندی‌ها'), subtitle: Text('در نسخه بعدی اضافه می‌شود.'))),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.category_outlined),
+            title: const Text('مدیریت دسته‌بندی‌ها'),
+            subtitle: const Text('ساخت و حذف دسته‌بندی‌های دلخواه'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoryManagerPage())),
+          ),
+        ),
         const Card(child: ListTile(leading: Icon(Icons.bookmark_outline), title: Text('آرشیو حکمت‌ها و علاقه‌مندی‌ها'), subtitle: Text('در نسخه بعدی اضافه می‌شود.'))),
         const Card(child: ListTile(leading: Icon(Icons.notifications_outlined), title: Text('یادآورها و مناسبت‌ها'), subtitle: Text('در نسخه بعدی اضافه می‌شود.'))),
         const SizedBox(height: 8),
