@@ -709,12 +709,31 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   Widget _registerPage() {
+    final scheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('گزارش عملکرد امروز', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        const Text('فعالیت‌هایی را که واقعاً انجام می‌دهی با تایمر یا ثبت دستی ثبت کن.'),
+        Card(
+          color: scheme.primaryContainer,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: scheme.onPrimaryContainer.withValues(alpha: 0.10),
+                child: Icon(Icons.timer_rounded, color: scheme.onPrimaryContainer, size: 28),
+              ),
+              const SizedBox(width: 14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('ثبت فعالیت‌های روزانه', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: scheme.onPrimaryContainer)),
+                const SizedBox(height: 5),
+                Text('زمان واقعی کارهایت را با تایمر یا ثبت دستی نگه دار.', style: TextStyle(height: 1.6, color: scheme.onPrimaryContainer.withValues(alpha: 0.82))),
+              ])),
+            ]),
+          ),
+        ),
         const SizedBox(height: 16),
         Card(
           child: ListTile(
@@ -736,10 +755,31 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   Widget _reportsPage() {
+    final scheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('گزارش‌ها', style: Theme.of(context).textTheme.titleLarge),
+        Card(
+          color: scheme.primaryContainer,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: scheme.onPrimaryContainer.withValues(alpha: 0.10),
+                child: Icon(Icons.auto_graph_rounded, color: scheme.onPrimaryContainer, size: 28),
+              ),
+              const SizedBox(width: 14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('گزارش و مرور پیشرفت', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: scheme.onPrimaryContainer)),
+                const SizedBox(height: 5),
+                Text('نگاهی به زمان‌های ثبت‌شده و روند فعالیت‌هایت داشته باش.', style: TextStyle(height: 1.6, color: scheme.onPrimaryContainer.withValues(alpha: 0.82))),
+              ])),
+            ]),
+          ),
+        ),
         const SizedBox(height: 12),
         Card(
           child: ListTile(
