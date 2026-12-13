@@ -24,18 +24,20 @@ String _clock(TimeOfDay time) =>
     '${_digitsFa(time.hour.toString().padLeft(2, '0'))}:${_digitsFa(time.minute.toString().padLeft(2, '0'))}';
 
 class _PlanItem {
-  _PlanItem(this.minute, this.title, {this.category = ''});
+  _PlanItem(this.minute, this.title, {this.category = '', this.done = false});
   final int minute;
   final String title;
   final String category;
+  final bool done;
 
   Map<String, dynamic> toJson() => {
-    'minute': minute, 'title': title, 'category': category,
+    'minute': minute, 'title': title, 'category': category, 'done': done,
   };
   factory _PlanItem.fromJson(Map item) => _PlanItem(
     item['minute'] as int,
     item['title']?.toString() ?? '',
     category: item['category']?.toString() ?? '',
+    done: item['done'] == true,
   );
 }
 
@@ -134,6 +136,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                     selected.hour * 60 + selected.minute,
                     title,
                     category: categoryController.text.trim(),
+                    done: existing?.done ?? false,
                   ));
                 }
               },
@@ -174,6 +177,20 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       dateTime: date,
       repeatYearly: false,
     );
+  }
+
+  Future<void> _toggleDone(_PlanItem item, bool? value) async {
+    final index = _items.indexOf(item);
+    if (index < 0) return;
+    setState(() {
+      _items[index] = _PlanItem(
+        item.minute,
+        item.title,
+        category: item.category,
+        done: value ?? false,
+      );
+    });
+    await _save();
   }
 
   Future<void> _delete(_PlanItem item) async {
@@ -228,8 +245,18 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                   else
                     ..._items.map((item) => Card(
                       child: ListTile(
-                        leading: CircleAvatar(child: Text(_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0')))),
-                        title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        leading: Checkbox(
+                          value: item.done,
+                          onChanged: (value) => _toggleDone(item, value),
+                        ),
+                        title: Text(
+                          item.title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            decoration: item.done ? TextDecoration.lineThrough : null,
+                            color: item.done ? Colors.grey : null,
+                          ),
+                        ),
                         subtitle: Text('${_digitsFa((item.minute ~/ 60).toString().padLeft(2, '0'))}:${_digitsFa((item.minute % 60).toString().padLeft(2, '0'))}${item.category.isEmpty ? '' : ' • ${item.category}'}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
