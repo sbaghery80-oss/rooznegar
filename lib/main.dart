@@ -467,8 +467,8 @@ class _MainScreenState extends State<MainScreen> {
         Card(
           child: ListTile(
             leading: CircleAvatar(backgroundColor: scheme.primary.withValues(alpha: 0.10), child: Icon(Icons.event_note, color: scheme.primary)),
-            title: const Text('برنامه ساعتی فردا', style: TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: const Text('کارهای فردایت را ساعت‌به‌ساعت تنظیم کن.'),
+            title: const Text('برنامه‌ریزی ساعتی', style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('برای هر روز، برنامه‌ات را ساعت‌به‌ساعت تنظیم کن.'),
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TomorrowPlanPage())),
           ),
@@ -520,14 +520,14 @@ class _MainScreenState extends State<MainScreen> {
               child: Column(children: [
                 Icon(Icons.schedule_rounded, size: 38, color: scheme.primary),
                 const SizedBox(height: 8),
-                const Text('برنامه ساعتی فردا', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                const Text('برنامه‌ریزی ساعتی', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: 6),
-                const Text('برنامه فردایت را ساعت‌به‌ساعت ثبت و مرور کن.', textAlign: TextAlign.center),
+                const Text('برای روز دلخواهت برنامه ساعتی ثبت و مرور کن.', textAlign: TextAlign.center),
                 const SizedBox(height: 10),
                 FilledButton.icon(
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TomorrowPlanPage())),
                   icon: const Icon(Icons.edit_calendar_outlined),
-                  label: const Text('مدیریت برنامه فردا'),
+                  label: const Text('مدیریت برنامه روز'),
                 ),
               ]),
             ),
