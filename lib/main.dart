@@ -428,7 +428,7 @@ class _MainScreenState extends State<MainScreen> {
             ],
           ),
         ),
-        floatingActionButton: _tab == 0 || _tab == 2
+        floatingActionButton: _tab == 0
             ? FloatingActionButton.extended(
                 onPressed: _addTask,
                 icon: const Icon(Icons.add),
