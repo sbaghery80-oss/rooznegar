@@ -51,15 +51,15 @@ class TomorrowPlanPage extends StatefulWidget {
 class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   final List<_PlanItem> _items = [];
   bool _loading = true;
-  late final DateTime _tomorrow;
+  late DateTime _selectedDate;
 
-  String get _key => 'rooznegar.plan.${_dateKey(_tomorrow)}';
+  String get _key => 'rooznegar.plan.${_dateKey(_selectedDate)}';
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
-    _tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _selectedDate = DateTime(now.year, now.month, now.day + 1);
     _load();
   }
 
@@ -74,11 +74,31 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
           ..addAll(decoded.whereType<Map>().map(_PlanItem.fromJson));
         _items.sort((a, b) => a.minute.compareTo(b.minute));
         for (final item in _items) {
-          await _schedulePlanReminder(item);
+          final reminderTime = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day, item.minute ~/ 60, item.minute % 60);
+          if (!item.done && reminderTime.isAfter(DateTime.now())) {
+            await _schedulePlanReminder(item);
+          }
         }
       } catch (_) {}
     }
     if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _changeDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      helpText: 'انتخاب روز برنامه‌ریزی',
+    );
+    if (picked == null) return;
+    setState(() {
+      _selectedDate = DateTime(picked.year, picked.month, picked.day);
+      _items.clear();
+      _loading = true;
+    });
+    await _load();
   }
 
   Future<void> _save() async {
@@ -96,7 +116,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: Text(existing == null ? 'افزودن به برنامه فردا' : 'ویرایش برنامه'),
+          title: Text(existing == null ? 'افزودن به برنامه روز' : 'ویرایش برنامه'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -163,11 +183,11 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   }
 
   String _planReminderId(_PlanItem item) =>
-      'plan.${_dateKey(_tomorrow)}.${item.minute}';
+      'plan.${_dateKey(_selectedDate)}.${item.minute}';
 
   Future<void> _schedulePlanReminder(_PlanItem item) async {
     final date = DateTime(
-      _tomorrow.year, _tomorrow.month, _tomorrow.day,
+      _selectedDate.year, _selectedDate.month, _selectedDate.day,
       item.minute ~/ 60, item.minute % 60,
     );
     await ReminderService.schedule(
@@ -206,13 +226,13 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
 
   @override
   Widget build(BuildContext context) {
-    final date = jalaliLabel(_tomorrow);
+    final date = jalaliLabel(_selectedDate);
     final completed = _items.where((item) => item.done).length;
     final progress = _items.isEmpty ? 0.0 : completed / _items.length;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('برنامه ساعتی فردا')),
+        appBar: AppBar(title: const Text('برنامه ساعتی روز')),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _add,
           icon: const Icon(Icons.add),
@@ -230,9 +250,13 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                         const Icon(Icons.event_note, size: 28),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const Text('برنامه‌ریزی برای فردا', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                          const Text('برنامه‌ریزی ساعت‌به‌ساعت', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                           const SizedBox(height: 4),
-                          Text(date, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                          OutlinedButton.icon(
+                            onPressed: _changeDate,
+                            icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                            label: Text(date),
+                          ),
                           const SizedBox(height: 5),
                           Text('${_digitsFa(completed.toString())} از ${_digitsFa(_items.length.toString())} کار انجام شده',
                             style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -258,7 +282,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                         SizedBox(height: 10),
                         Text('هنوز برنامه‌ای ثبت نکرده‌ای', style: TextStyle(fontWeight: FontWeight.w700)),
                         SizedBox(height: 6),
-                        Text('برنامه فردایت را خودت، ساعت‌به‌ساعت وارد کن.', textAlign: TextAlign.center),
+                        Text('روز موردنظرت را انتخاب کن و برنامه‌ات را ساعت‌به‌ساعت وارد کن.', textAlign: TextAlign.center),
                       ]),
                     ))
                   else
