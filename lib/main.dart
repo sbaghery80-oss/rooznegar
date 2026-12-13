@@ -116,15 +116,56 @@ class _RooznegarAppState extends State<RooznegarApp> {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: _themes[_themeIndex],
-        scaffoldBackgroundColor: _themes[_themeIndex].surface,
-        fontFamily: 'Roboto',
-        appBarTheme: const AppBarTheme(centerTitle: true),
+        scaffoldBackgroundColor: const Color(0xFFF7F4EC),
+        appBarTheme: AppBarTheme(
+          centerTitle: false,
+          backgroundColor: const Color(0xFFF7F4EC),
+          foregroundColor: _themes[_themeIndex].primary,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          titleTextStyle: TextStyle(color: _themes[_themeIndex].primary, fontSize: 21, fontWeight: FontWeight.w900),
+          iconTheme: IconThemeData(color: _themes[_themeIndex].primary),
+        ),
         cardTheme: CardThemeData(
           elevation: 0,
-          color: Colors.white,
+          color: const Color(0xFFFFFEFB),
+          surfaceTintColor: Colors.transparent,
+          margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0x14000000)),
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0x1C967B48)),
+          ),
+        ),
+        dividerTheme: const DividerThemeData(color: Color(0x1C967B48), thickness: 1),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFFF7F4EC),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0x1C967B48))),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: _themes[_themeIndex].primary, width: 1.5)),
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          height: 72,
+          backgroundColor: const Color(0xFFFFFEFB),
+          indicatorColor: _themes[_themeIndex].primary.withValues(alpha: 0.13),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            fontSize: 11,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w900 : FontWeight.w600,
+            color: states.contains(WidgetState.selected) ? _themes[_themeIndex].primary : const Color(0xFF827D72),
+          )),
+        ),
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
+          backgroundColor: _themes[_themeIndex].primary,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
           ),
         ),
       ),
@@ -322,16 +363,52 @@ class _MainScreenState extends State<MainScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('روزنگار', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.2)),
+          title: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 4))],
+                ),
+                child: const Icon(Icons.mosque_rounded, color: Color(0xFFFFE9B2), size: 23),
+              ),
+              const SizedBox(width: 11),
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('روزنگار', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.1, height: 1.1)),
+                  Text('هر روز، یک قدم بهتر', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF8A806B))),
+                ],
+              ),
+            ],
+          ),
           actions: [
-            IconButton(
-              tooltip: 'افزودن کار',
-              onPressed: _addTask,
-              icon: const Icon(Icons.add_circle_outline),
-            ),
+            IconButton(tooltip: 'افزودن کار', onPressed: _addTask, icon: const Icon(Icons.add_circle_outline_rounded)),
+            const SizedBox(width: 5),
           ],
         ),
-        body: SafeArea(child: pages[_tab]),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _TilePatternPainter(Theme.of(context).colorScheme.primary.withValues(alpha: 0.035)),
+                  ),
+                ),
+              ),
+              pages[_tab],
+            ],
+          ),
+        ),
         floatingActionButton: _tab == 0 || _tab == 2
             ? FloatingActionButton.extended(
                 onPressed: _addTask,
@@ -343,11 +420,11 @@ class _MainScreenState extends State<MainScreen> {
           selectedIndex: _tab,
           onDestinationSelected: (value) => setState(() => _tab = value),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
-            NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'تقویم'),
-            NavigationDestination(icon: Icon(Icons.edit_note), label: 'ثبت'),
-            NavigationDestination(icon: Icon(Icons.analytics_outlined), label: 'گزارش‌ها'),
-            NavigationDestination(icon: Icon(Icons.more_horiz), label: 'بیشتر'),
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'خانه'),
+            NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month_rounded), label: 'تقویم'),
+            NavigationDestination(icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note_rounded), label: 'ثبت'),
+            NavigationDestination(icon: Icon(Icons.analytics_outlined), selectedIcon: Icon(Icons.analytics_rounded), label: 'گزارش‌ها'),
+            NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'بیشتر'),
           ],
         ),
       ),
@@ -686,6 +763,32 @@ class _MainScreenState extends State<MainScreen> {
     final now = DateTime.now();
     return 'امروز: ${jalaliLabel(now)} • ${hijriLabel(now)}';
   }
+}
+
+class _TilePatternPainter extends CustomPainter {
+  const _TilePatternPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 1;
+    const step = 44.0;
+    for (double y = 18; y < size.height + step; y += step) {
+      for (double x = 18; x < size.width + step; x += step) {
+        final path = Path()
+          ..moveTo(x, y - 9)
+          ..lineTo(x + 9, y)
+          ..lineTo(x, y + 9)
+          ..lineTo(x - 9, y)
+          ..close();
+        canvas.drawPath(path, paint);
+        canvas.drawCircle(Offset(x, y), 2, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TilePatternPainter oldDelegate) => oldDelegate.color != color;
 }
 
 class SimplePage extends StatelessWidget {
