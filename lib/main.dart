@@ -20,6 +20,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
   int _themeIndex = 0;
   double _fontScale = 1.0;
   bool _darkMode = false;
+  bool _systemMode = false;
 
   @override
   void initState() {
@@ -32,10 +33,12 @@ class _RooznegarAppState extends State<RooznegarApp> {
     final saved = preferences.getInt('rooznegar.theme') ?? 0;
     final savedScale = preferences.getDouble('rooznegar.fontScale') ?? 1.0;
     final savedDark = preferences.getBool('rooznegar.darkMode') ?? false;
+    final savedSystem = preferences.getBool('rooznegar.systemMode') ?? false;
     if (mounted) setState(() {
       _themeIndex = saved.clamp(0, 4);
       _fontScale = savedScale.clamp(0.9, 1.2);
       _darkMode = savedDark;
+      _systemMode = savedSystem;
     });
   }
 
@@ -80,9 +83,19 @@ class _RooznegarAppState extends State<RooznegarApp> {
   }
 
   Future<void> changeDarkMode(bool value) async {
-    setState(() => _darkMode = value);
+    setState(() {
+      _darkMode = value;
+      _systemMode = false;
+    });
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool('rooznegar.darkMode', value);
+    await preferences.setBool('rooznegar.systemMode', false);
+  }
+
+  Future<void> changeSystemMode(bool value) async {
+    setState(() => _systemMode = value);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool('rooznegar.systemMode', value);
   }
 
   @override
@@ -100,7 +113,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
+      themeMode: _systemMode ? ThemeMode.system : (_darkMode ? ThemeMode.dark : ThemeMode.light),
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
@@ -176,6 +189,8 @@ class _RooznegarAppState extends State<RooznegarApp> {
         onFontScaleChanged: changeFontScale,
         darkMode: _darkMode,
         onDarkModeChanged: changeDarkMode,
+        systemMode: _systemMode,
+        onSystemModeChanged: changeSystemMode,
       ),
     );
   }
@@ -197,6 +212,8 @@ class MainScreen extends StatefulWidget {
     required this.onFontScaleChanged,
     required this.darkMode,
     required this.onDarkModeChanged,
+    required this.systemMode,
+    required this.onSystemModeChanged,
   });
 
   final int themeIndex;
@@ -205,6 +222,8 @@ class MainScreen extends StatefulWidget {
   final ValueChanged<double> onFontScaleChanged;
   final bool darkMode;
   final ValueChanged<bool> onDarkModeChanged;
+  final bool systemMode;
+  final ValueChanged<bool> onSystemModeChanged;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -724,10 +743,18 @@ class _MainScreenState extends State<MainScreen> {
         Text('نمایش برنامه', style: Theme.of(context).textTheme.titleMedium),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.settings_suggest_outlined),
+          title: const Text('مطابق تنظیمات دستگاه'),
+          subtitle: const Text('تغییر خودکار بین حالت روشن و تیره'),
+          value: widget.systemMode,
+          onChanged: widget.onSystemModeChanged,
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
           secondary: const Icon(Icons.dark_mode_outlined),
           title: const Text('حالت تیره'),
           value: widget.darkMode,
-          onChanged: widget.onDarkModeChanged,
+          onChanged: widget.systemMode ? null : widget.onDarkModeChanged,
         ),
         const SizedBox(height: 8),
         Row(children: [
