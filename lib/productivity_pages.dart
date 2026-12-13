@@ -41,14 +41,14 @@ class _PlanItem {
   );
 }
 
-class TomorrowPlanPage extends StatefulWidget {
-  const TomorrowPlanPage({super.key});
+class DailyPlanPage extends StatefulWidget {
+  const DailyPlanPage({super.key});
 
   @override
-  State<TomorrowPlanPage> createState() => _TomorrowPlanPageState();
+  State<DailyPlanPage> createState() => _DailyPlanPageState();
 }
 
-class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
+class _DailyPlanPageState extends State<DailyPlanPage> {
   final List<_PlanItem> _items = [];
   bool _loading = true;
   late DateTime _selectedDate;
@@ -60,7 +60,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   void initState() {
     super.initState();
     final now = DateTime.now();
-    _selectedDate = DateTime(now.year, now.month, now.day + 1);
+    _selectedDate = DateTime(now.year, now.month, now.day);
     _load();
   }
 

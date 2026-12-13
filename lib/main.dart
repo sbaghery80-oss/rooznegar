@@ -487,9 +487,9 @@ class _MainScreenState extends State<MainScreen> {
           child: ListTile(
             leading: CircleAvatar(backgroundColor: scheme.primary.withValues(alpha: 0.10), child: Icon(Icons.event_note, color: scheme.primary)),
             title: const Text('برنامه‌ریزی ساعتی', style: TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: const Text('برای هر روز، برنامه‌ات را ساعت‌به‌ساعت تنظیم کن.'),
+            subtitle: const Text('برنامه امروزت را ثبت کن یا برای هر روز دلخواه برنامه بساز.'),
             trailing: const Icon(Icons.chevron_left),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TomorrowPlanPage())),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyPlanPage())),
           ),
         ),
         const SizedBox(height: 18),
@@ -544,7 +544,7 @@ class _MainScreenState extends State<MainScreen> {
                 const Text('برای روز دلخواهت برنامه ساعتی ثبت و مرور کن.', textAlign: TextAlign.center),
                 const SizedBox(height: 10),
                 FilledButton.icon(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TomorrowPlanPage())),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyPlanPage())),
                   icon: const Icon(Icons.edit_calendar_outlined),
                   label: const Text('مدیریت برنامه روز'),
                 ),
