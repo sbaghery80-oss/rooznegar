@@ -43,6 +43,11 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('مطابق تنظیمات دستگاه'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('انتخاب پوسته'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('انتخاب پوسته'), findsOneWidget);
     expect(find.text('نوع قلم'), findsOneWidget);
   });
