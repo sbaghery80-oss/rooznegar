@@ -396,7 +396,7 @@ class _MainScreenState extends State<MainScreen> {
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 4))],
                 ),
-                child: const Icon(Icons.mosque_rounded, color: Color(0xFFFFE9B2), size: 23),
+                child: const CustomPaint(painter: _RooznegarEmblemPainter(), size: Size(24, 24)),
               ),
               const SizedBox(width: 11),
               const Column(
@@ -774,14 +774,44 @@ class _MainScreenState extends State<MainScreen> {
         const SizedBox(height: 8),
         Text('انتخاب پوسته', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
-        ...List.generate(names.length, (index) => RadioListTile<int>(
-          value: index,
-          groupValue: widget.themeIndex,
-          title: Text(names[index]),
-          onChanged: (value) {
-            if (value != null) widget.onThemeChanged(value);
-          },
-        )),
+        ...List.generate(names.length, (index) {
+          const accents = [
+            Color(0xFF087F8C),
+            Color(0xFF173B70),
+            Color(0xFF168C91),
+            Color(0xFF3676A8),
+            Color(0xFF26745B),
+          ];
+          final selected = widget.themeIndex == index;
+          return Card(
+            margin: const EdgeInsets.only(bottom: 7),
+            child: RadioListTile<int>(
+              value: index,
+              groupValue: widget.themeIndex,
+              onChanged: (value) {
+                if (value != null) widget.onThemeChanged(value);
+              },
+              secondary: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [accents[index], Color.lerp(accents[index], Colors.white, .42)!],
+                  ),
+                  border: Border.all(color: accents[index].withValues(alpha: .25)),
+                ),
+                child: const Icon(Icons.auto_awesome, color: Color(0xFFFFE9B2), size: 17),
+              ),
+              title: Text(names[index], style: TextStyle(fontWeight: selected ? FontWeight.w900 : FontWeight.w600)),
+              subtitle: Text(selected ? 'پوستهٔ فعال' : 'انتخاب این ترکیب رنگ'),
+              dense: true,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            ),
+          );
+        }),
       ],
     );
   }
@@ -790,6 +820,54 @@ class _MainScreenState extends State<MainScreen> {
     final now = DateTime.now();
     return 'امروز: ${jalaliLabel(now)} • ${hijriLabel(now)}';
   }
+}
+
+class _RooznegarEmblemPainter extends CustomPainter {
+  const _RooznegarEmblemPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gold = Paint()
+      ..color = const Color(0xFFFFE9B2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeJoin = StrokeJoin.round;
+    final fill = Paint()..color = const Color(0xFFFFE9B2);
+
+    final arch = Path()
+      ..moveTo(size.width * .19, size.height * .83)
+      ..lineTo(size.width * .19, size.height * .43)
+      ..quadraticBezierTo(size.width * .50, size.height * -.03, size.width * .81, size.height * .43)
+      ..lineTo(size.width * .81, size.height * .83);
+    canvas.drawPath(arch, gold);
+
+    final calendar = RRect.fromRectAndRadius(
+      Rect.fromLTWH(size.width * .28, size.height * .37, size.width * .44, size.height * .42),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(calendar, gold);
+    canvas.drawLine(Offset(size.width * .28, size.height * .49),
+        Offset(size.width * .72, size.height * .49), gold);
+    canvas.drawLine(Offset(size.width * .39, size.height * .29),
+        Offset(size.width * .39, size.height * .43), gold);
+    canvas.drawLine(Offset(size.width * .61, size.height * .29),
+        Offset(size.width * .61, size.height * .43), gold);
+
+    final check = Path()
+      ..moveTo(size.width * .37, size.height * .64)
+      ..lineTo(size.width * .46, size.height * .72)
+      ..lineTo(size.width * .65, size.height * .55);
+    canvas.drawPath(check, Paint()
+      ..color = const Color(0xFFFFE9B2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round);
+    canvas.drawCircle(Offset(size.width * .5, size.height * .91), size.width * .035, fill);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RooznegarEmblemPainter oldDelegate) => false;
 }
 
 class _TilePatternPainter extends CustomPainter {
