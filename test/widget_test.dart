@@ -15,6 +15,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('روزنگار'), findsOneWidget);
+    expect(find.text('آرشیو حکمت‌ها و علاقه‌مندی‌ها'), findsNothing);
     expect(find.text('سلام، روزت بخیر'), findsOneWidget);
     expect(find.text('برنامه‌ریزی ساعتی'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -50,5 +51,7 @@ void main() {
     );
     expect(find.text('انتخاب پوسته'), findsOneWidget);
     expect(find.text('نوع قلم'), findsOneWidget);
+    expect(find.text('خانواده قلم دستگاه'), findsOneWidget);
+    expect(find.text('این گزینه‌ها از قلم‌های نصب‌شده روی گوشی استفاده می‌کنند؛ فونت اختصاصی روزنگار نیستند.'), findsOneWidget);
   });
 }
