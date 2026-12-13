@@ -845,7 +845,6 @@ class _MainScreenState extends State<MainScreen> {
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoryManagerPage())),
           ),
         ),
-        Card(child: ListTile(leading: const Icon(Icons.bookmark_outline), title: const Text('آرشیو حکمت‌ها و علاقه‌مندی‌ها'), subtitle: const Text('بانک کامل احادیث هنوز در این نسخه فعال نیست.'), onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('آرشیو احادیث در حال تکمیل است.'))))),
         Card(
           child: ListTile(
             leading: const Icon(Icons.notifications_outlined),
@@ -911,12 +910,12 @@ class _MainScreenState extends State<MainScreen> {
         DropdownButtonFormField<String>(
           value: widget.fontFamily,
           decoration: const InputDecoration(
-            labelText: 'قلم نوشته‌ها',
-            helperText: 'قلم‌ها از فونت‌های موجود روی دستگاه استفاده می‌کنند.',
+            labelText: 'خانواده قلم دستگاه',
+            helperText: 'این گزینه‌ها از قلم‌های نصب‌شده روی گوشی استفاده می‌کنند؛ فونت اختصاصی روزنگار نیستند.',
           ),
           items: const [
             DropdownMenuItem(value: 'default', child: Text('پیش‌فرض دستگاه')),
-            DropdownMenuItem(value: 'serif', child: Text('سریف (نزدیک به نسخ)')),
+            DropdownMenuItem(value: 'serif', child: Text('سریف')),
             DropdownMenuItem(value: 'sans-serif', child: Text('بدون سریف')),
           ],
           onChanged: (value) {
