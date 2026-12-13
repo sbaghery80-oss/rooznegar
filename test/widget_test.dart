@@ -16,6 +16,7 @@ void main() {
     expect(find.text('روزنگار'), findsOneWidget);
     expect(find.text('سلام، روزت بخیر'), findsOneWidget);
     expect(find.text('برنامه ساعتی فردا'), findsOneWidget);
+    expect(find.text('هنوز کاری ثبت نشده است'), findsOneWidget);
   });
 
   testWidgets('bottom navigation opens the calendar and settings', (tester) async {
@@ -30,5 +31,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مدیریت دسته‌بندی‌ها'), findsOneWidget);
     expect(find.text('رویدادها و یادآورها'), findsOneWidget);
+    expect(find.text('مطابق تنظیمات دستگاه'), findsOneWidget);
+    expect(find.text('انتخاب پوسته'), findsOneWidget);
   });
 }
