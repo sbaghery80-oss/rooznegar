@@ -67,10 +67,12 @@ jobs:
 
       - name: Generate Rooznegar launcher and web icons
         run: |
-          python3 -m pip install --user cairosvg
+          python3 -m pip install --target /tmp/rooznegar-icon-deps cairosvg
           python3 - <<'PY'
           import json
+          import sys
           from pathlib import Path
+          sys.path.insert(0, "/tmp/rooznegar-icon-deps")
           import cairosvg
 
           source = Path("assets/rooznegar_icon.svg")
