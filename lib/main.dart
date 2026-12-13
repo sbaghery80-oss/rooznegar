@@ -414,7 +414,7 @@ class _MainScreenState extends State<MainScreen> {
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 4))],
                 ),
-                child: const CustomPaint(painter: _RooznegarEmblemPainter(), size: Size(24, 24)),
+                child: Image.asset('assets/rooznegar_icon.png', width: 24, height: 24, fit: BoxFit.contain),
               ),
               const SizedBox(width: 11),
               const Column(
