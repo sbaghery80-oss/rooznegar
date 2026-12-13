@@ -191,6 +191,11 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       );
     });
     await _save();
+    if (value == true) {
+      await ReminderService.cancel(_planReminderId(item));
+    } else {
+      await _schedulePlanReminder(_items[index]);
+    }
   }
 
   Future<void> _delete(_PlanItem item) async {
