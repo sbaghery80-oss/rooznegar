@@ -20,6 +20,7 @@ class RooznegarApp extends StatefulWidget {
 class _RooznegarAppState extends State<RooznegarApp> {
   int _themeIndex = 0;
   double _fontScale = 1.0;
+  String _fontFamily = 'default';
   bool _darkMode = false;
   bool _systemMode = false;
 
@@ -33,11 +34,13 @@ class _RooznegarAppState extends State<RooznegarApp> {
     final preferences = await SharedPreferences.getInstance();
     final saved = preferences.getInt('rooznegar.theme') ?? 0;
     final savedScale = preferences.getDouble('rooznegar.fontScale') ?? 1.0;
+    final savedFontFamily = preferences.getString('rooznegar.fontFamily') ?? 'default';
     final savedDark = preferences.getBool('rooznegar.darkMode') ?? false;
     final savedSystem = preferences.getBool('rooznegar.systemMode') ?? false;
     if (mounted) setState(() {
       _themeIndex = saved.clamp(0, 4);
       _fontScale = savedScale.clamp(0.9, 1.2);
+      _fontFamily = ['default', 'serif', 'sans-serif'].contains(savedFontFamily) ? savedFontFamily : 'default';
       _darkMode = savedDark;
       _systemMode = savedSystem;
     });
@@ -83,6 +86,12 @@ class _RooznegarAppState extends State<RooznegarApp> {
     await preferences.setDouble('rooznegar.fontScale', value);
   }
 
+  Future<void> changeFontFamily(String value) async {
+    setState(() => _fontFamily = value);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('rooznegar.fontFamily', value);
+  }
+
   Future<void> changeDarkMode(bool value) async {
     setState(() {
       _darkMode = value;
@@ -123,11 +132,13 @@ class _RooznegarAppState extends State<RooznegarApp> {
         );
       },
       darkTheme: ThemeData(
+        fontFamily: _fontFamily == 'default' ? null : _fontFamily,
         useMaterial3: true,
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(seedColor: _themes[_themeIndex].primary, brightness: Brightness.dark),
       ),
       theme: ThemeData(
+        fontFamily: _fontFamily == 'default' ? null : _fontFamily,
         useMaterial3: true,
         colorScheme: _themes[_themeIndex],
         scaffoldBackgroundColor: _themes[_themeIndex].surface,
@@ -188,6 +199,8 @@ class _RooznegarAppState extends State<RooznegarApp> {
         onThemeChanged: changeTheme,
         fontScale: _fontScale,
         onFontScaleChanged: changeFontScale,
+        fontFamily: _fontFamily,
+        onFontFamilyChanged: changeFontFamily,
         darkMode: _darkMode,
         onDarkModeChanged: changeDarkMode,
         systemMode: _systemMode,
@@ -211,6 +224,8 @@ class MainScreen extends StatefulWidget {
     required this.onThemeChanged,
     required this.fontScale,
     required this.onFontScaleChanged,
+    required this.fontFamily,
+    required this.onFontFamilyChanged,
     required this.darkMode,
     required this.onDarkModeChanged,
     required this.systemMode,
@@ -221,6 +236,8 @@ class MainScreen extends StatefulWidget {
   final ValueChanged<int> onThemeChanged;
   final double fontScale;
   final ValueChanged<double> onFontScaleChanged;
+  final String fontFamily;
+  final ValueChanged<String> onFontFamilyChanged;
   final bool darkMode;
   final ValueChanged<bool> onDarkModeChanged;
   final bool systemMode;
@@ -886,6 +903,24 @@ class _MainScreenState extends State<MainScreen> {
           onChanged: widget.onFontScaleChanged,
         ),
         const SizedBox(height: 8),
+        Text('نوع قلم', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<String>(
+          value: widget.fontFamily,
+          decoration: const InputDecoration(
+            labelText: 'قلم نوشته‌ها',
+            helperText: 'قلم‌ها از فونت‌های موجود روی دستگاه استفاده می‌کنند.',
+          ),
+          items: const [
+            DropdownMenuItem(value: 'default', child: Text('پیش‌فرض دستگاه')),
+            DropdownMenuItem(value: 'serif', child: Text('سریف (نزدیک به نسخ)')),
+            DropdownMenuItem(value: 'sans-serif', child: Text('بدون سریف')),
+          ],
+          onChanged: (value) {
+            if (value != null) widget.onFontFamilyChanged(value);
+          },
+        ),
+        const SizedBox(height: 14),
         Text('انتخاب پوسته', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         ...List.generate(names.length, (index) {
