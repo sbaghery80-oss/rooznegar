@@ -169,6 +169,16 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
     titleController.dispose();
     categoryController.dispose();
     if (result != null) {
+      final timeConflict = _items.any((item) =>
+          item.minute == result.minute && !identical(item, existing));
+      if (timeConflict) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('برای این ساعت برنامه‌ای ثبت شده است؛ ساعت دیگری انتخاب کن.')),
+          );
+        }
+        return;
+      }
       if (existing != null) {
         await ReminderService.cancel(_planReminderId(existing));
       }
