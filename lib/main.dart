@@ -138,7 +138,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
         colorScheme: ColorScheme.fromSeed(seedColor: _themes[_themeIndex].primary, brightness: Brightness.dark),
       ),
       theme: ThemeData(
-        fontFamily: _fontFamily == 'default' ? null : _fontFamily,
+        fontFamily: _fontFamily == 'default' ? 'Vazirmatn' : _fontFamily,
         useMaterial3: true,
         colorScheme: _themes[_themeIndex],
         scaffoldBackgroundColor: _themes[_themeIndex].surface,
