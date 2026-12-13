@@ -207,6 +207,8 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   @override
   Widget build(BuildContext context) {
     final date = jalaliLabel(_tomorrow);
+    final completed = _items.where((item) => item.done).length;
+    final progress = _items.isEmpty ? 0.0 : completed / _items.length;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -231,6 +233,18 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
                           const Text('برنامه‌ریزی برای فردا', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                           const SizedBox(height: 4),
                           Text(date, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                          const SizedBox(height: 5),
+                          Text('${_digitsFa(completed.toString())} از ${_digitsFa(_items.length.toString())} کار انجام شده',
+                            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                          const SizedBox(height: 7),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 6,
+                              backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.10),
+                            ),
+                          ),
                         ])),
                       ]),
                     ),
