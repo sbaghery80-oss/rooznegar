@@ -470,6 +470,8 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   Future<void> _addManual([_Activity? existing]) async {
     final titleController = TextEditingController(text: existing?.title ?? '');
     final categoryController = TextEditingController(text: existing?.category ?? '');
+    final initialDate = existing?.start ?? DateTime.now();
+    var activityDate = DateTime(initialDate.year, initialDate.month, initialDate.day);
     TimeOfDay start = TimeOfDay.fromDateTime(existing?.start ?? DateTime.now().subtract(const Duration(hours: 1)));
     TimeOfDay end = TimeOfDay.fromDateTime(existing?.end ?? DateTime.now());
     final result = await showDialog<_Activity>(
@@ -481,6 +483,20 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
             TextField(controller: titleController, autofocus: true, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'عنوان فعالیت')),
             TextField(controller: categoryController, textDirection: TextDirection.rtl, decoration: const InputDecoration(labelText: 'دسته‌بندی (اختیاری)')),
             const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: activityDate,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                  helpText: 'تاریخ فعالیت',
+                );
+                if (picked != null) refresh(() => activityDate = DateTime(picked.year, picked.month, picked.day));
+              },
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: Text('تاریخ: ${jalaliLabel(activityDate)}'),
+            ),
             OutlinedButton.icon(
               onPressed: () async {
                 final value = await showTimePicker(context: context, initialTime: start, helpText: 'زمان شروع');
@@ -502,9 +518,8 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
               onPressed: () {
                 final title = titleController.text.trim();
                 if (title.isEmpty) return;
-                final base = existing?.start ?? DateTime.now();
-                var from = DateTime(base.year, base.month, base.day, start.hour, start.minute);
-                var to = DateTime(base.year, base.month, base.day, end.hour, end.minute);
+                var from = DateTime(activityDate.year, activityDate.month, activityDate.day, start.hour, start.minute);
+                var to = DateTime(activityDate.year, activityDate.month, activityDate.day, end.hour, end.minute);
                 if (!to.isAfter(from)) to = to.add(const Duration(days: 1));
                 Navigator.pop(dialogContext, _Activity(
                   title: title, category: categoryController.text.trim(), start: from, end: to,
