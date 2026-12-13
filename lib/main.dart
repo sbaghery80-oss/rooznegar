@@ -46,32 +46,13 @@ class _RooznegarAppState extends State<RooznegarApp> {
     });
   }
 
+  // پنج پوسته با هویت مشترک ایرانی: لاجورد، فیروزه و تأکید طلایی.
   static const List<ColorScheme> _themes = [
-    ColorScheme.light(
-      primary: Color(0xFF087F8C),
-      secondary: Color(0xFF45B7B0),
-      surface: Color(0xFFF4FAF9),
-    ),
-    ColorScheme.light(
-      primary: Color(0xFF173B70),
-      secondary: Color(0xFFC5A45D),
-      surface: Color(0xFFF5F7FC),
-    ),
-    ColorScheme.light(
-      primary: Color(0xFF168C91),
-      secondary: Color(0xFF78C9C1),
-      surface: Color(0xFFF1FAF8),
-    ),
-    ColorScheme.light(
-      primary: Color(0xFF3676A8),
-      secondary: Color(0xFF8CB8D8),
-      surface: Color(0xFFF4F8FC),
-    ),
-    ColorScheme.light(
-      primary: Color(0xFF26745B),
-      secondary: Color(0xFFB79A55),
-      surface: Color(0xFFF4F8F5),
-    ),
+    ColorScheme.light(primary: Color(0xFF087F8C), secondary: Color(0xFFC49A52), surface: Color(0xFFF6FAF8)),
+    ColorScheme.light(primary: Color(0xFF173B70), secondary: Color(0xFFD0AD68), surface: Color(0xFFF6F7FB)),
+    ColorScheme.light(primary: Color(0xFF168C91), secondary: Color(0xFFC49A52), surface: Color(0xFFF3FAF8)),
+    ColorScheme.light(primary: Color(0xFF3676A8), secondary: Color(0xFFC49A52), surface: Color(0xFFF4F8FC)),
+    ColorScheme.light(primary: Color(0xFF26745B), secondary: Color(0xFFC49A52), surface: Color(0xFFF5F8F5)),
   ];
 
   Future<void> changeTheme(int index) async {
@@ -135,7 +116,51 @@ class _RooznegarAppState extends State<RooznegarApp> {
         fontFamily: _fontFamily == 'default' ? 'Vazirmatn' : _fontFamily,
         useMaterial3: true,
         brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(seedColor: _themes[_themeIndex].primary, brightness: Brightness.dark),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: _themes[_themeIndex].primary,
+          secondary: _themes[_themeIndex].secondary,
+          brightness: Brightness.dark,
+          surface: const Color(0xFF111D2A),
+        ),
+        scaffoldBackgroundColor: const Color(0xFF101A26),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          backgroundColor: Color(0xFF111D2A),
+          foregroundColor: Color(0xFFE9D4A0),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFFE9D4A0)),
+        ),
+        cardTheme: CardThemeData(
+          elevation: 1,
+          shadowColor: Colors.black26,
+          color: const Color(0xFF1A2A3A),
+          surfaceTintColor: Colors.transparent,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: const Color(0xFFD0AD68).withValues(alpha: 0.18)),
+          ),
+        ),
+        dividerTheme: const DividerThemeData(color: Color(0x33D0AD68), thickness: 1),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF152333),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0x33D0AD68))),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFD0AD68), width: 1.5)),
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          height: 76,
+          backgroundColor: const Color(0xFF111D2A),
+          indicatorColor: _themes[_themeIndex].secondary.withValues(alpha: 0.18),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            fontSize: 11,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w900 : FontWeight.w600,
+            color: states.contains(WidgetState.selected) ? const Color(0xFFE9D4A0) : const Color(0xFF9BA9B7),
+          )),
+        ),
       ),
       theme: ThemeData(
         fontFamily: _fontFamily == 'default' ? 'Vazirmatn' : _fontFamily,
@@ -152,16 +177,17 @@ class _RooznegarAppState extends State<RooznegarApp> {
           iconTheme: IconThemeData(color: _themes[_themeIndex].primary),
         ),
         cardTheme: CardThemeData(
-          elevation: 0,
-          color: Color.lerp(_themes[_themeIndex].surface, Colors.white, 0.72),
+          elevation: 1,
+          shadowColor: _themes[_themeIndex].primary.withValues(alpha: 0.07),
+          color: Color.lerp(_themes[_themeIndex].surface, Colors.white, 0.78),
           surfaceTintColor: Colors.transparent,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: Color(0x1C967B48)),
+            side: BorderSide(color: _themes[_themeIndex].secondary.withValues(alpha: 0.24)),
           ),
         ),
-        dividerTheme: const DividerThemeData(color: Color(0x1C967B48), thickness: 1),
+        dividerTheme: DividerThemeData(color: _themes[_themeIndex].secondary.withValues(alpha: 0.22), thickness: 1),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: _themes[_themeIndex].surface,
@@ -171,7 +197,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: _themes[_themeIndex].primary, width: 1.5)),
         ),
         navigationBarTheme: NavigationBarThemeData(
-          height: 72,
+          height: 76,
           backgroundColor: _themes[_themeIndex].surface,
           indicatorColor: _themes[_themeIndex].primary.withValues(alpha: 0.13),
           labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
@@ -628,7 +654,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [scheme.primary, scheme.secondary]),
         borderRadius: BorderRadius.circular(26),
-        boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: 0.20), blurRadius: 20, offset: const Offset(0, 9))],
+        border: Border.all(color: const Color(0xFFFFE6A6).withValues(alpha: 0.42), width: 1.1),
+        boxShadow: [
+          BoxShadow(color: scheme.primary.withValues(alpha: 0.22), blurRadius: 22, offset: const Offset(0, 10)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.035), blurRadius: 4, offset: const Offset(0, 2)),
+        ],
       ),
       child: Stack(children: [
         Positioned.fill(
@@ -664,20 +694,58 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   Widget _wisdomCard(ColorScheme scheme) {
     return Container(
+      clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: scheme.secondary.withValues(alpha: 0.45))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.auto_awesome_rounded, color: scheme.secondary)),
-          const SizedBox(width: 10),
-          Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w800, color: scheme.primary))),
-          Text('حکمت ۸۱', style: TextStyle(fontSize: 11, color: scheme.secondary)),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Theme.of(context).cardColor, Color.lerp(Theme.of(context).cardColor, scheme.secondary, 0.055)!],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: scheme.secondary.withValues(alpha: 0.48), width: 1.1),
+        boxShadow: [BoxShadow(color: scheme.secondary.withValues(alpha: 0.07), blurRadius: 16, offset: const Offset(0, 6))],
+      ),
+      child: Stack(children: [
+        Positioned(
+          left: -12,
+          bottom: -18,
+          child: Icon(Icons.local_florist_outlined, size: 92, color: scheme.secondary.withValues(alpha: 0.075)),
+        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [scheme.secondary.withValues(alpha: 0.28), scheme.secondary.withValues(alpha: 0.10)]),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: scheme.secondary.withValues(alpha: 0.25)),
+              ),
+              child: Icon(Icons.auto_awesome_rounded, color: scheme.secondary),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w900, color: scheme.primary))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+              child: Text('حکمت ۸۱', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: scheme.secondary)),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          Center(child: Text(
+            'قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ',
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(fontSize: 22, height: 2.0, fontWeight: FontWeight.w800, color: scheme.onSurface),
+          )),
+          const SizedBox(height: 7),
+          Center(child: Container(width: 54, height: 2, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(4)))),
+          const SizedBox(height: 10),
+          Text('معیار ارزش انسان، کاری است که آن را به‌خوبی انجام می‌دهد.',
+            textAlign: TextAlign.center,
+            style: TextStyle(height: 1.9, fontSize: 13, color: scheme.onSurface)),
         ]),
-        const SizedBox(height: 14),
-        Center(child: Text('قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 21, height: 2, fontWeight: FontWeight.w700, color: scheme.onSurface))),
-        const SizedBox(height: 8),
-        Text('معیار ارزش انسان، کاری است که آن را به‌خوبی انجام می‌دهد.', textAlign: TextAlign.center, style: TextStyle(height: 1.9, fontSize: 13, color: scheme.onSurface)),
-        const SizedBox(height: 10),
       ]),
     );
   }
