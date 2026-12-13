@@ -654,7 +654,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [scheme.primary, scheme.secondary]),
         borderRadius: BorderRadius.circular(26),
-        boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: 0.20), blurRadius: 20, offset: const Offset(0, 9))],
+        border: Border.all(color: const Color(0xFFFFE6A6).withValues(alpha: 0.42), width: 1.1),
+        boxShadow: [
+          BoxShadow(color: scheme.primary.withValues(alpha: 0.22), blurRadius: 22, offset: const Offset(0, 10)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.035), blurRadius: 4, offset: const Offset(0, 2)),
+        ],
       ),
       child: Stack(children: [
         Positioned.fill(
@@ -690,20 +694,58 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   Widget _wisdomCard(ColorScheme scheme) {
     return Container(
+      clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: scheme.secondary.withValues(alpha: 0.45))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.auto_awesome_rounded, color: scheme.secondary)),
-          const SizedBox(width: 10),
-          Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w800, color: scheme.primary))),
-          Text('حکمت ۸۱', style: TextStyle(fontSize: 11, color: scheme.secondary)),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Theme.of(context).cardColor, Color.lerp(Theme.of(context).cardColor, scheme.secondary, 0.055)!],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: scheme.secondary.withValues(alpha: 0.48), width: 1.1),
+        boxShadow: [BoxShadow(color: scheme.secondary.withValues(alpha: 0.07), blurRadius: 16, offset: const Offset(0, 6))],
+      ),
+      child: Stack(children: [
+        Positioned(
+          left: -12,
+          bottom: -18,
+          child: Icon(Icons.local_florist_outlined, size: 92, color: scheme.secondary.withValues(alpha: 0.075)),
+        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [scheme.secondary.withValues(alpha: 0.28), scheme.secondary.withValues(alpha: 0.10)]),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: scheme.secondary.withValues(alpha: 0.25)),
+              ),
+              child: Icon(Icons.auto_awesome_rounded, color: scheme.secondary),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w900, color: scheme.primary))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+              child: Text('حکمت ۸۱', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: scheme.secondary)),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          Center(child: Text(
+            'قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ',
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(fontSize: 22, height: 2.0, fontWeight: FontWeight.w800, color: scheme.onSurface),
+          )),
+          const SizedBox(height: 7),
+          Center(child: Container(width: 54, height: 2, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(4)))),
+          const SizedBox(height: 10),
+          Text('معیار ارزش انسان، کاری است که آن را به‌خوبی انجام می‌دهد.',
+            textAlign: TextAlign.center,
+            style: TextStyle(height: 1.9, fontSize: 13, color: scheme.onSurface)),
         ]),
-        const SizedBox(height: 14),
-        Center(child: Text('قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 21, height: 2, fontWeight: FontWeight.w700, color: scheme.onSurface))),
-        const SizedBox(height: 8),
-        Text('معیار ارزش انسان، کاری است که آن را به‌خوبی انجام می‌دهد.', textAlign: TextAlign.center, style: TextStyle(height: 1.9, fontSize: 13, color: scheme.onSurface)),
-        const SizedBox(height: 10),
       ]),
     );
   }
