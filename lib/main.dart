@@ -247,18 +247,40 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _tab = 0;
   bool _hourlyMode = false;
   // فهرست روزانه عمداً خالی آغاز می‌شود؛ کاربر فقط کارهای خودش را وارد می‌کند.
   final List<DailyTask> _tasks = [];
   // کارهای هر روز به‌صورت جداگانه روی دستگاه ذخیره می‌شوند.
   bool _isLoadingTasks = true;
+  String? _loadedTaskDate;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadTasks();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final now = DateTime.now();
+      final today = '\${now.year}-\${now.month.toString().padLeft(2, '0')}-\${now.day.toString().padLeft(2, '0')}';
+      if (_loadedTaskDate != today) {
+        setState(() => _isLoadingTasks = true);
+        _loadTasks();
+      } else {
+        setState(() {});
+      }
+    }
   }
 
   String get _tasksStorageKey {
@@ -268,6 +290,9 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> _loadTasks() async {
+    final now = DateTime.now();
+    _loadedTaskDate = '\${now.year}-\${now.month.toString().padLeft(2, '0')}-\${now.day.toString().padLeft(2, '0')}';
+    _tasks.clear();
     try {
       final preferences = await SharedPreferences.getInstance();
       final raw = preferences.getString(_tasksStorageKey);
