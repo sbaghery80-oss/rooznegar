@@ -37,8 +37,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مدیریت دسته‌بندی‌ها'), findsOneWidget);
     expect(find.text('رویدادها و یادآورها'), findsOneWidget);
-    await tester.drag(find.byType(ListView).last, const Offset(0, -600));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('مطابق تنظیمات دستگاه'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('مطابق تنظیمات دستگاه'), findsOneWidget);
     expect(find.text('انتخاب پوسته'), findsOneWidget);
     expect(find.text('نوع قلم'), findsOneWidget);
