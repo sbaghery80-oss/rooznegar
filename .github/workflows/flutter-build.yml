@@ -113,7 +113,7 @@ jobs:
           values = Path("android/app/src/main/res/values")
           values.mkdir(parents=True, exist_ok=True)
           (values / "ic_launcher_background.xml").write_text(
-              '<resources><color name="ic_launcher_background">#082F5B</color></resources>\\n'
+              '<resources><color name="ic_launcher_background">#082F5B</color></resources>\n'
           )
 
           web = Path("web")
