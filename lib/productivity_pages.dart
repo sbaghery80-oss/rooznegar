@@ -277,10 +277,30 @@ class _DailyPlanPageState extends State<DailyPlanPage> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                 children: [
                   Card(
-                    child: Padding(
+                    clipBehavior: Clip.antiAlias,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: [
+                            Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.82),
+                            Theme.of(context).cardColor,
+                          ],
+                        ),
+                      ),
                       padding: const EdgeInsets.all(16),
                       child: Row(children: [
-                        const Icon(Icons.event_note, size: 28),
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.45)),
+                          ),
+                          child: Icon(Icons.event_note, size: 27, color: Theme.of(context).colorScheme.primary),
+                        ),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           const Text('برنامه‌ریزی ساعت‌به‌ساعت', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
@@ -1288,12 +1308,32 @@ class _CalendarPageState extends State<CalendarPage> {
                 },
                 child: Container(
                   decoration: BoxDecoration(
-                    color: selected ? Theme.of(context).colorScheme.primary : (isToday ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.10) : Theme.of(context).cardColor),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: selected ? Theme.of(context).colorScheme.primary : Colors.black12),
+                    gradient: selected
+                        ? LinearGradient(
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                            colors: [
+                              Theme.of(context).colorScheme.primary,
+                              Color.lerp(Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary, 0.34)!,
+                            ],
+                          )
+                        : null,
+                    color: selected ? null : (isToday
+                        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.09)
+                        : Theme.of(context).cardColor),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(
+                      color: selected
+                          ? Theme.of(context).colorScheme.secondary
+                          : (isToday ? Theme.of(context).colorScheme.secondary.withValues(alpha: 0.8) : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.55)),
+                      width: selected || isToday ? 1.3 : 0.8,
+                    ),
+                    boxShadow: selected
+                        ? [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.20), blurRadius: 9, offset: const Offset(0, 3))]
+                        : null,
                   ),
                   child: Center(child: Text(_digitsFa(dayNumber.toString()),
-                    style: TextStyle(fontWeight: FontWeight.w800, color: selected ? Colors.white : null))),
+                    style: TextStyle(fontWeight: FontWeight.w900, color: selected ? Colors.white : null))),
                 ),
               );
             },
