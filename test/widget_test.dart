@@ -41,6 +41,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مطابق تنظیمات دستگاه'), findsOneWidget);
     expect(find.text('انتخاب پوسته'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('تهیه نسخه پشتیبان'),
+      220,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('تهیه نسخه پشتیبان'), findsOneWidget);
     expect(find.text('بازیابی نسخه پشتیبان'), findsOneWidget);
   });
