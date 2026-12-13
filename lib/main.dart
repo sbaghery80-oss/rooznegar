@@ -631,7 +631,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: 0.20), blurRadius: 20, offset: const Offset(0, 9))],
       ),
       child: Stack(children: [
-        Positioned(left: -20, top: -34, child: Icon(Icons.mosque_rounded, size: 150, color: Colors.white.withValues(alpha: 0.075))),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _TilePatternPainter(Colors.white.withValues(alpha: 0.12)),
+            ),
+          ),
+        ),
+        Positioned(left: -20, top: -34, child: Icon(Icons.mosque_rounded, size: 150, color: Colors.white.withValues(alpha: 0.10))),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Icon(Icons.wb_sunny_outlined, color: Color(0xFFFFE6A6), size: 20),
