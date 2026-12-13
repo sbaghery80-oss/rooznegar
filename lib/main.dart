@@ -116,10 +116,10 @@ class _RooznegarAppState extends State<RooznegarApp> {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: _themes[_themeIndex],
-        scaffoldBackgroundColor: const Color(0xFFF7F4EC),
+        scaffoldBackgroundColor: _themes[_themeIndex].surface,
         appBarTheme: AppBarTheme(
           centerTitle: false,
-          backgroundColor: const Color(0xFFF7F4EC),
+          backgroundColor: _themes[_themeIndex].surface,
           foregroundColor: _themes[_themeIndex].primary,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -128,7 +128,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
         ),
         cardTheme: CardThemeData(
           elevation: 0,
-          color: const Color(0xFFFFFEFB),
+          color: _themes[_themeIndex].surface,
           surfaceTintColor: Colors.transparent,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
@@ -139,7 +139,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
         dividerTheme: const DividerThemeData(color: Color(0x1C967B48), thickness: 1),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFFF7F4EC),
+          fillColor: _themes[_themeIndex].surface,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0x1C967B48))),
@@ -147,7 +147,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
         ),
         navigationBarTheme: NavigationBarThemeData(
           height: 72,
-          backgroundColor: const Color(0xFFFFFEFB),
+          backgroundColor: _themes[_themeIndex].surface,
           indicatorColor: _themes[_themeIndex].primary.withValues(alpha: 0.13),
           labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
             fontSize: 11,
@@ -594,10 +594,10 @@ class _MainScreenState extends State<MainScreen> {
   Widget _wisdomCard(ColorScheme scheme) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: const Color(0xFFFFFCF4), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFD8BD7A).withValues(alpha: 0.5))),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: scheme.secondary.withValues(alpha: 0.45))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(color: const Color(0xFFD8BD7A).withValues(alpha: 0.20), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF9B762E))),
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF9B762E))),
           const SizedBox(width: 10),
           const Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF604B25)))),
           const Text('حکمت ۸۱', style: TextStyle(fontSize: 11, color: Color(0xFF8A744B))),
@@ -709,7 +709,7 @@ class _MainScreenState extends State<MainScreen> {
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoryManagerPage())),
           ),
         ),
-        const Card(child: ListTile(leading: Icon(Icons.bookmark_outline), title: Text('آرشیو حکمت‌ها و علاقه‌مندی‌ها'), subtitle: Text('در نسخه بعدی اضافه می‌شود.'))),
+        Card(child: ListTile(leading: const Icon(Icons.bookmark_outline), title: const Text('آرشیو حکمت‌ها و علاقه‌مندی‌ها'), subtitle: const Text('بانک کامل احادیث هنوز در این نسخه فعال نیست.'), onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('آرشیو احادیث در حال تکمیل است.'))))),
         Card(
           child: ListTile(
             leading: const Icon(Icons.notifications_outlined),
