@@ -491,7 +491,6 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     _runningStart = null;
     _runningTitle = null;
     _runningCategory = null;
-    final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_runningKey);
     if (mounted) setState(() {});
   }
