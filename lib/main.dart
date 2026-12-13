@@ -40,7 +40,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
     if (mounted) setState(() {
       _themeIndex = saved.clamp(0, 4);
       _fontScale = savedScale.clamp(0.9, 1.2);
-      _fontFamily = ['default', 'serif', 'sans-serif'].contains(savedFontFamily) ? savedFontFamily : 'default';
+      _fontFamily = ['default', 'Vazirmatn', 'serif', 'sans-serif'].contains(savedFontFamily) ? savedFontFamily : 'default';
       _darkMode = savedDark;
       _systemMode = savedSystem;
     });
@@ -132,7 +132,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
         );
       },
       darkTheme: ThemeData(
-        fontFamily: _fontFamily == 'default' ? null : _fontFamily,
+        fontFamily: _fontFamily == 'default' ? 'Vazirmatn' : _fontFamily,
         useMaterial3: true,
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(seedColor: _themes[_themeIndex].primary, brightness: Brightness.dark),
@@ -983,13 +983,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         DropdownButtonFormField<String>(
           value: widget.fontFamily,
           decoration: const InputDecoration(
-            labelText: 'خانواده قلم دستگاه',
-            helperText: 'این گزینه‌ها از قلم‌های نصب‌شده روی گوشی استفاده می‌کنند؛ فونت اختصاصی روزنگار نیستند.',
+            labelText: 'قلم برنامه',
+            helperText: 'وزیرمتن به‌صورت همراه برنامه نصب می‌شود و به قلم گوشی وابسته نیست.',
           ),
           items: const [
-            DropdownMenuItem(value: 'default', child: Text('پیش‌فرض دستگاه')),
-            DropdownMenuItem(value: 'serif', child: Text('سریف')),
-            DropdownMenuItem(value: 'sans-serif', child: Text('بدون سریف')),
+            DropdownMenuItem(value: 'default', child: Text('وزیرمتن (پیشنهادی)')),
+            DropdownMenuItem(value: 'serif', child: Text('سریف دستگاه')),
+            DropdownMenuItem(value: 'sans-serif', child: Text('بدون سریف دستگاه')),
           ],
           onChanged: (value) {
             if (value != null) widget.onFontFamilyChanged(value);
@@ -1065,29 +1065,21 @@ class _RooznegarEmblemPainter extends CustomPainter {
       ..lineTo(size.width * .81, size.height * .83);
     canvas.drawPath(arch, gold);
 
-    final calendar = RRect.fromRectAndRadius(
-      Rect.fromLTWH(size.width * .28, size.height * .37, size.width * .44, size.height * .42),
-      const Radius.circular(2),
-    );
-    canvas.drawRRect(calendar, gold);
-    canvas.drawLine(Offset(size.width * .28, size.height * .49),
-        Offset(size.width * .72, size.height * .49), gold);
-    canvas.drawLine(Offset(size.width * .39, size.height * .29),
-        Offset(size.width * .39, size.height * .43), gold);
-    canvas.drawLine(Offset(size.width * .61, size.height * .29),
-        Offset(size.width * .61, size.height * .43), gold);
-
-    final check = Path()
-      ..moveTo(size.width * .37, size.height * .64)
-      ..lineTo(size.width * .46, size.height * .72)
-      ..lineTo(size.width * .65, size.height * .55);
-    canvas.drawPath(check, Paint()
+    // A flowing Persian-inspired "ر" monogram, framed by an architectural arch.
+    final calligraphy = Path()
+      ..moveTo(size.width * .70, size.height * .35)
+      ..cubicTo(size.width * .66, size.height * .48, size.width * .54, size.height * .56, size.width * .39, size.height * .61)
+      ..cubicTo(size.width * .48, size.height * .62, size.width * .62, size.height * .60, size.width * .69, size.height * .66)
+      ..cubicTo(size.width * .77, size.height * .73, size.width * .68, size.height * .83, size.width * .54, size.height * .82)
+      ..cubicTo(size.width * .43, size.height * .81, size.width * .34, size.height * .76, size.width * .29, size.height * .70);
+    canvas.drawPath(calligraphy, Paint()
       ..color = const Color(0xFFFFE9B2)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
+      ..strokeWidth = 4.2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round);
-    canvas.drawCircle(Offset(size.width * .5, size.height * .91), size.width * .035, fill);
+    canvas.drawCircle(Offset(size.width * .71, size.height * .27), size.width * .035, fill);
+    canvas.drawCircle(Offset(size.width * .29, size.height * .70), size.width * .022, fill);
   }
 
   @override

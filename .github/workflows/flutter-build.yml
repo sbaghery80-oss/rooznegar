@@ -162,6 +162,14 @@ jobs:
           print("Enabled core library desugaring in", gradle_file)
           PY
 
+      - name: Download bundled Persian font
+        run: |
+          mkdir -p assets/fonts
+          curl --fail --location --retry 3 --output assets/fonts/Vazirmatn-Regular.ttf https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Regular.ttf
+          curl --fail --location --retry 3 --output assets/fonts/Vazirmatn-Bold.ttf https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Bold.ttf
+          test -s assets/fonts/Vazirmatn-Regular.ttf
+          test -s assets/fonts/Vazirmatn-Bold.ttf
+
       - name: Cache Flutter packages
         uses: actions/cache@v4
         with:
