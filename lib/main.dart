@@ -712,6 +712,102 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  Future<void> _createBackup() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final data = <String, dynamic>{};
+      for (final key in preferences.getKeys().where((key) => key.startsWith('rooznegar.'))) {
+        data[key] = preferences.get(key);
+      }
+      final backup = jsonEncode({
+        'app': 'rooznegar',
+        'version': 1,
+        'createdAt': DateTime.now().toIso8601String(),
+        'data': data,
+      });
+      await Clipboard.setData(ClipboardData(text: backup));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('نسخه پشتیبان در کلیپ‌بورد کپی شد؛ آن را در جای امنی نگه دار.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تهیه نسخه پشتیبان انجام نشد.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _restoreBackup() async {
+    final controller = TextEditingController();
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('بازیابی نسخه پشتیبان'),
+        content: SizedBox(
+          width: 520,
+          child: TextField(
+            controller: controller,
+            minLines: 5,
+            maxLines: 9,
+            textDirection: TextDirection.ltr,
+            decoration: const InputDecoration(
+              hintText: 'متن نسخه پشتیبان را اینجا جای‌گذاری کن',
+              alignLabelWithHint: true,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('بررسی و بازیابی')),
+        ],
+      ),
+    );
+    final raw = controller.text.trim();
+    controller.dispose();
+    if (approved != true || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map || decoded['app'] != 'rooznegar' || decoded['data'] is! Map) {
+        throw const FormatException('Invalid Rooznegar backup');
+      }
+      final data = decoded['data'] as Map;
+      final preferences = await SharedPreferences.getInstance();
+      var restored = 0;
+      for (final entry in data.entries) {
+        final key = entry.key.toString();
+        final value = entry.value;
+        if (!key.startsWith('rooznegar.')) continue;
+        if (value is String) {
+          await preferences.setString(key, value);
+        } else if (value is bool) {
+          await preferences.setBool(key, value);
+        } else if (value is int) {
+          await preferences.setInt(key, value);
+        } else if (value is double) {
+          await preferences.setDouble(key, value);
+        } else if (value is List && value.every((item) => item is String)) {
+          await preferences.setStringList(key, value.cast<String>());
+        } else {
+          continue;
+        }
+        restored++;
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${_persianDigits('$restored')} مورد بازیابی شد. برای اعمال همه تنظیمات، برنامه را یک‌بار ببند و باز کن.')),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('فایل پشتیبان معتبر نیست یا ساختار آن شناخته نشد.')),
+        );
+      }
+    }
+  }
+
   Widget _morePage() {
     const names = ['فیروزه ایرانی', 'لاجوردی سلطنتی', 'نگار فیروزه‌ای', 'آسمان ایرانی', 'زمرد ایرانی'];
     return ListView(
@@ -739,6 +835,23 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
         const SizedBox(height: 8),
+        Card(
+          child: Column(children: [
+            ListTile(
+              leading: const Icon(Icons.backup_outlined),
+              title: const Text('تهیه نسخه پشتیبان'),
+              subtitle: const Text('کپی اطلاعات و تنظیمات روزنگار برای نگهداری امن'),
+              onTap: _createBackup,
+            ),
+            const Divider(height: 1, indent: 16, endIndent: 16),
+            ListTile(
+              leading: const Icon(Icons.restore_outlined),
+              title: const Text('بازیابی نسخه پشتیبان'),
+              subtitle: const Text('بازگردانی اطلاعات از متن نسخه پشتیبان'),
+              onTap: _restoreBackup,
+            ),
+          ]),
+        ),
         const Divider(height: 28),
         Text('نمایش برنامه', style: Theme.of(context).textTheme.titleMedium),
         SwitchListTile(
