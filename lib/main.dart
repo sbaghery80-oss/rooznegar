@@ -788,8 +788,11 @@ class _MainScreenState extends State<MainScreen> {
     if (approved != true || raw.isEmpty) return;
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! Map || decoded['app'] != 'rooznegar' || decoded['data'] is! Map) {
-        throw const FormatException('Invalid Rooznegar backup');
+      if (decoded is! Map ||
+          decoded['app'] != 'rooznegar' ||
+          decoded['version'] != 1 ||
+          decoded['data'] is! Map) {
+        throw const FormatException('Invalid or unsupported Rooznegar backup');
       }
       final data = decoded['data'] as Map;
       final preferences = await SharedPreferences.getInstance();
