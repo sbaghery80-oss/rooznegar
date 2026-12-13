@@ -109,7 +109,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       lastDate: DateTime(2100),
       helpText: 'انتخاب روز برنامه‌ریزی',
     );
-    if (picked == null) return;
+    if (!mounted || picked == null) return;
     _loadGeneration++;
     setState(() {
       _selectedDate = DateTime(picked.year, picked.month, picked.day);
@@ -120,8 +120,10 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   }
 
   Future<void> _save() async {
+    final storageKey = _key;
+    final serializedItems = jsonEncode(_items.map((e) => e.toJson()).toList());
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(_items.map((e) => e.toJson()).toList()));
+    await prefs.setString(storageKey, serializedItems);
   }
 
   Future<void> _add([_PlanItem? existing]) async {
@@ -210,8 +212,10 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
     }
   }
 
-  String _planReminderId(_PlanItem item) =>
-      'plan.${_dateKey(_selectedDate)}.${item.minute}';
+  String _planReminderId(_PlanItem item, {DateTime? date}) {
+    final reminderDate = date ?? _selectedDate;
+    return 'plan.${_dateKey(reminderDate)}.${item.minute}';
+  }
 
   Future<void> _schedulePlanReminder(_PlanItem item, {DateTime? date}) async {
     final reminderDate = date ?? _selectedDate;
@@ -220,7 +224,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       item.minute ~/ 60, item.minute % 60,
     );
     await ReminderService.schedule(
-      id: _planReminderId(item),
+      id: _planReminderId(item, date: reminderDate),
       title: 'یادآوری برنامه روز',
       body: item.title,
       dateTime: scheduledAt,
