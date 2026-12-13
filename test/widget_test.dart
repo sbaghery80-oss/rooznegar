@@ -51,6 +51,11 @@ void main() {
     );
     expect(find.text('انتخاب پوسته'), findsOneWidget);
     expect(find.text('نوع قلم'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('خانواده قلم دستگاه'),
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('خانواده قلم دستگاه'), findsOneWidget);
     expect(find.text('این گزینه‌ها از قلم‌های نصب‌شده روی گوشی استفاده می‌کنند؛ فونت اختصاصی روزنگار نیستند.'), findsOneWidget);
   });
