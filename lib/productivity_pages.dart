@@ -350,12 +350,13 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   final List<_Activity> _activities = [];
   Timer? _ticker;
   bool _loading = true;
+  DateTime _selectedDate = DateTime.now();
   DateTime? _runningStart;
   String? _runningTitle;
   String? _runningCategory;
 
   String _activitiesKey(DateTime date) => 'rooznegar.activities.${_dateKey(date)}';
-  String get _todayKey => _activitiesKey(DateTime.now());
+  String get _todayKey => _activitiesKey(_selectedDate);
   static const _runningKey = 'rooznegar.activity.running';
 
   @override
@@ -389,6 +390,34 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   Future<void> _saveActivities() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_todayKey, jsonEncode(_activities.map((e) => e.toJson()).toList()));
+  }
+
+  Future<void> _selectDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      helpText: 'انتخاب روز فعالیت‌ها',
+    );
+    if (picked == null) return;
+    final date = DateTime(picked.year, picked.month, picked.day);
+    if (_dateKey(date) == _dateKey(_selectedDate)) return;
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_activitiesKey(date));
+    final loaded = <_Activity>[];
+    try {
+      if (raw != null) {
+        loaded.addAll((jsonDecode(raw) as List).whereType<Map>().map(_Activity.fromJson));
+      }
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _selectedDate = date;
+      _activities
+        ..clear()
+        ..addAll(loaded);
+    });
   }
 
   Future<void> _startTimer() async {
@@ -470,7 +499,7 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   Future<void> _addManual([_Activity? existing]) async {
     final titleController = TextEditingController(text: existing?.title ?? '');
     final categoryController = TextEditingController(text: existing?.category ?? '');
-    final initialDate = existing?.start ?? DateTime.now();
+    final initialDate = existing?.start ?? _selectedDate;
     var activityDate = DateTime(initialDate.year, initialDate.month, initialDate.day);
     TimeOfDay start = TimeOfDay.fromDateTime(existing?.start ?? DateTime.now().subtract(const Duration(hours: 1)));
     TimeOfDay end = TimeOfDay.fromDateTime(existing?.end ?? DateTime.now());
@@ -534,8 +563,34 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     titleController.dispose();
     categoryController.dispose();
     if (result != null) {
+      final resultDate = DateTime(result.start.year, result.start.month, result.start.day);
+      if (existing != null && _dateKey(existing.start) != _dateKey(resultDate)) {
+        final prefs = await SharedPreferences.getInstance();
+        final oldKey = _activitiesKey(existing.start);
+        final oldRows = <_Activity>[];
+        try {
+          final raw = prefs.getString(oldKey);
+          if (raw != null) oldRows.addAll((jsonDecode(raw) as List).whereType<Map>().map(_Activity.fromJson));
+        } catch (_) {}
+        oldRows.removeWhere((item) => item.start == existing.start && item.end == existing.end && item.title == existing.title);
+        await prefs.setString(oldKey, jsonEncode(oldRows.map((item) => item.toJson()).toList()));
+      }
+      if (_dateKey(resultDate) != _dateKey(_selectedDate)) {
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(_activitiesKey(resultDate));
+        final loaded = <_Activity>[];
+        try {
+          if (raw != null) loaded.addAll((jsonDecode(raw) as List).whereType<Map>().map(_Activity.fromJson));
+        } catch (_) {}
+        setState(() {
+          _selectedDate = resultDate;
+          _activities
+            ..clear()
+            ..addAll(loaded);
+        });
+      }
       setState(() {
-        if (existing == null) {
+        if (existing == null || _dateKey(resultDate) != _dateKey(existing.start)) {
           _activities.add(result);
         } else {
           final index = _activities.indexOf(existing);
@@ -579,7 +634,14 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('گزارش عملکرد امروز')),
+        appBar: AppBar(
+          title: Text('فعالیت‌های ${jalaliLabel(_selectedDate)}'),
+          actions: [IconButton(
+            tooltip: 'انتخاب تاریخ',
+            onPressed: _selectDate,
+            icon: const Icon(Icons.calendar_month_outlined),
+          )],
+        ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _addManual,
           icon: const Icon(Icons.edit_note),
@@ -594,6 +656,8 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
                     padding: const EdgeInsets.all(16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const Text('ثبت زمان واقعی فعالیت‌ها', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                      const SizedBox(height: 4),
+                      Text('روز انتخاب‌شده: ${jalaliLabel(_selectedDate)}', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
                       const Text('برای ثبت خودکار زمان، تایمر را شروع و پس از پایان متوقف کن. اگر تایمر را فراموش کردی، از ثبت دستی استفاده کن.'),
                       const SizedBox(height: 14),
