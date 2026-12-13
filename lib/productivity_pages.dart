@@ -1075,6 +1075,7 @@ class _CalendarPageState extends State<CalendarPage> {
   List<String> _iranianOccasions = [];
   int _activityCount = 0;
   bool _loadingDay = false;
+  int _dayLoadGeneration = 0;
 
   static const _months = [
     'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
@@ -1116,8 +1117,11 @@ class _CalendarPageState extends State<CalendarPage> {
   Future<void> _loadSelectedDay() async {
     final date = _selected;
     if (date == null) return;
+    final requestGeneration = ++_dayLoadGeneration;
     setState(() => _loadingDay = true);
     final prefs = await SharedPreferences.getInstance();
+    // Ignore stale responses when the user selects another day before this load completes.
+    if (!mounted || requestGeneration != _dayLoadGeneration) return;
     final taskRaw = prefs.getString(_key('rooznegar.tasks', date));
     final activityRaw = prefs.getString(_key('rooznegar.activities', date));
     final planRaw = prefs.getString(_key('rooznegar.plan', date));
