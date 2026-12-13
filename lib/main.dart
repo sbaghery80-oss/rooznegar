@@ -490,6 +490,8 @@ class _MainScreenState extends State<MainScreen> {
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TomorrowPlanPage())),
           ),
         ),
+        const SizedBox(height: 18),
+        _wisdomCard(scheme),
         const SizedBox(height: 22),
         Row(
           children: [
@@ -622,6 +624,26 @@ class _MainScreenState extends State<MainScreen> {
             Text('برای امروزت با آرامش برنامه‌ریزی کن', style: TextStyle(color: Colors.white.withValues(alpha: 0.94), fontSize: 12, fontWeight: FontWeight.w600)),
           ]),
         ]),
+      ]),
+    );
+  }
+
+  Widget _wisdomCard(ColorScheme scheme) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: scheme.secondary.withValues(alpha: 0.45))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.auto_awesome_rounded, color: scheme.secondary)),
+          const SizedBox(width: 10),
+          Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w800, color: scheme.primary))),
+          Text('حکمت ۸۱', style: TextStyle(fontSize: 11, color: scheme.secondary)),
+        ]),
+        const SizedBox(height: 14),
+        Center(child: Text('قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 21, height: 2, fontWeight: FontWeight.w700, color: scheme.onSurface))),
+        const SizedBox(height: 8),
+        Text('معیار ارزش انسان، کاری است که آن را به‌خوبی انجام می‌دهد.', textAlign: TextAlign.center, style: TextStyle(height: 1.9, fontSize: 13, color: scheme.onSurface)),
+        const SizedBox(height: 10),
       ]),
     );
   }
