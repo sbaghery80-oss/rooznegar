@@ -128,7 +128,7 @@ class _RooznegarAppState extends State<RooznegarApp> {
         ),
         cardTheme: CardThemeData(
           elevation: 0,
-          color: _themes[_themeIndex].surface,
+          color: Color.lerp(_themes[_themeIndex].surface, Colors.white, 0.72),
           surfaceTintColor: Colors.transparent,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
@@ -597,15 +597,15 @@ class _MainScreenState extends State<MainScreen> {
       decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: scheme.secondary.withValues(alpha: 0.45))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF9B762E))),
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: scheme.secondary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.auto_awesome_rounded, color: scheme.secondary)),
           const SizedBox(width: 10),
-          const Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF604B25)))),
-          const Text('حکمت ۸۱', style: TextStyle(fontSize: 11, color: Color(0xFF8A744B))),
+          const Expanded(child: Text('حکمت روز', style: TextStyle(fontWeight: FontWeight.w800, color: scheme.primary))),
+          const Text('حکمت ۸۱', style: TextStyle(fontSize: 11, color: scheme.secondary)),
         ]),
         const SizedBox(height: 14),
-        const Center(child: Text('قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 21, height: 2, fontWeight: FontWeight.w700, color: Color(0xFF463A25)))),
+        const Center(child: Text('قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontSize: 21, height: 2, fontWeight: FontWeight.w700, color: scheme.onSurface))),
         const SizedBox(height: 8),
-        const Text('معیار ارزش انسان، کاری است که آن را به‌خوبی انجام می‌دهد.', textAlign: TextAlign.center, style: TextStyle(height: 1.9, fontSize: 13, color: Color(0xFF65583F))),
+        const Text('معیار ارزش انسان، کاری است که آن را به‌خوبی انجام می‌دهد.', textAlign: TextAlign.center, style: TextStyle(height: 1.9, fontSize: 13, color: scheme.onSurface)),
         const SizedBox(height: 10),
         Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => setState(() => _tab = 4), icon: const Icon(Icons.bookmark_border_rounded, size: 18), label: const Text('آرشیو حکمت‌ها'), style: TextButton.styleFrom(foregroundColor: scheme.primary, visualDensity: VisualDensity.compact))),
       ]),
