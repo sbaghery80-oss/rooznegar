@@ -427,10 +427,12 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ],
           ),
-          actions: [
-            IconButton(tooltip: 'افزودن کار', onPressed: _addTask, icon: const Icon(Icons.add_circle_outline_rounded)),
-            const SizedBox(width: 5),
-          ],
+          actions: _tab == 0
+              ? [
+                  IconButton(tooltip: 'افزودن کار', onPressed: _addTask, icon: const Icon(Icons.add_circle_outline_rounded)),
+                  const SizedBox(width: 5),
+                ]
+              : const [],
         ),
         body: SafeArea(
           child: Stack(
