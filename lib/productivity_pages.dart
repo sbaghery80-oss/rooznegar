@@ -52,6 +52,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   final List<_PlanItem> _items = [];
   bool _loading = true;
   late DateTime _selectedDate;
+  int _loadGeneration = 0;
 
   String get _key => 'rooznegar.plan.${_dateKey(_selectedDate)}';
 
@@ -64,24 +65,40 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
+    final selectedDate = _selectedDate;
+    final storageKey = 'rooznegar.plan.${_dateKey(selectedDate)}';
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    if (!mounted || generation != _loadGeneration) return;
+    final raw = prefs.getString(storageKey);
+    final loadedItems = <_PlanItem>[];
     if (raw != null) {
       try {
         final decoded = jsonDecode(raw) as List;
-        _items
-          ..clear()
+        loadedItems
           ..addAll(decoded.whereType<Map>().map(_PlanItem.fromJson));
-        _items.sort((a, b) => a.minute.compareTo(b.minute));
-        for (final item in _items) {
-          final reminderTime = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day, item.minute ~/ 60, item.minute % 60);
-          if (!item.done && reminderTime.isAfter(DateTime.now())) {
-            await _schedulePlanReminder(item);
-          }
-        }
+        loadedItems.sort((a, b) => a.minute.compareTo(b.minute));
       } catch (_) {}
     }
-    if (mounted) setState(() => _loading = false);
+    if (!mounted || generation != _loadGeneration) return;
+    setState(() {
+      _items
+        ..clear()
+        ..addAll(loadedItems);
+    });
+    for (final item in loadedItems) {
+      final reminderTime = DateTime(
+        selectedDate.year, selectedDate.month, selectedDate.day,
+        item.minute ~/ 60, item.minute % 60,
+      );
+      if (!item.done && reminderTime.isAfter(DateTime.now())) {
+        await _schedulePlanReminder(item, date: selectedDate);
+        if (!mounted || generation != _loadGeneration) return;
+      }
+    }
+    if (mounted && generation == _loadGeneration) {
+      setState(() => _loading = false);
+    }
   }
 
   Future<void> _changeDate() async {
@@ -93,6 +110,7 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
       helpText: 'انتخاب روز برنامه‌ریزی',
     );
     if (picked == null) return;
+    _loadGeneration++;
     setState(() {
       _selectedDate = DateTime(picked.year, picked.month, picked.day);
       _items.clear();
@@ -195,16 +213,17 @@ class _TomorrowPlanPageState extends State<TomorrowPlanPage> {
   String _planReminderId(_PlanItem item) =>
       'plan.${_dateKey(_selectedDate)}.${item.minute}';
 
-  Future<void> _schedulePlanReminder(_PlanItem item) async {
-    final date = DateTime(
-      _selectedDate.year, _selectedDate.month, _selectedDate.day,
+  Future<void> _schedulePlanReminder(_PlanItem item, {DateTime? date}) async {
+    final reminderDate = date ?? _selectedDate;
+    final scheduledAt = DateTime(
+      reminderDate.year, reminderDate.month, reminderDate.day,
       item.minute ~/ 60, item.minute % 60,
     );
     await ReminderService.schedule(
       id: _planReminderId(item),
       title: 'یادآوری برنامه روز',
       body: item.title,
-      dateTime: date,
+      dateTime: scheduledAt,
       repeatYearly: false,
     );
   }
