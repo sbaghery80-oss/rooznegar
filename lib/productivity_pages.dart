@@ -1198,6 +1198,8 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   void _moveMonth(int amount) {
+    // Invalidate any day request still loading from the previous month.
+    _dayLoadGeneration++;
     final next = _firstDay.add(Duration(days: amount > 0 ? _monthLength + 1 : -2));
     setState(() {
       _anchor = next;
