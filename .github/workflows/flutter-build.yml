@@ -58,7 +58,7 @@ jobs:
               data = json.loads(web_manifest.read_text())
               data["name"] = "روزنگار"
               data["short_name"] = "روزنگار"
-              web_manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n")
+              web_manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
           PY
 
       - name: Enable Android core library desugaring
