@@ -284,7 +284,8 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   String? _runningTitle;
   String? _runningCategory;
 
-  String get _todayKey => 'rooznegar.activities.${_dateKey(DateTime.now())}';
+  String _activitiesKey(DateTime date) => 'rooznegar.activities.${_dateKey(date)}';
+  String get _todayKey => _activitiesKey(DateTime.now());
   static const _runningKey = 'rooznegar.activity.running';
 
   @override
@@ -361,12 +362,31 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     final start = _runningStart;
     if (start == null) return;
     final end = DateTime.now();
-    _activities.add(_Activity(
+    final activity = _Activity(
       title: _runningTitle ?? '',
       category: _runningCategory ?? '',
       start: start,
       end: end,
-    ));
+    );
+    // اگر تایمر از نیمه‌شب عبور کرده باشد، فعالیت در تاریخ شروع خودش ذخیره می‌شود.
+    if (_dateKey(start) == _dateKey(end)) {
+      _activities.add(activity);
+      await _saveActivities();
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      final key = _activitiesKey(start);
+      final previous = <_Activity>[];
+      try {
+        final raw = prefs.getString(key);
+        if (raw != null) {
+          previous.addAll((jsonDecode(raw) as List)
+              .whereType<Map>()
+              .map(_Activity.fromJson));
+        }
+      } catch (_) {}
+      previous.add(activity);
+      await prefs.setString(key, jsonEncode(previous.map((item) => item.toJson()).toList()));
+    }
     _ticker?.cancel();
     _ticker = null;
     _runningStart = null;
@@ -374,7 +394,6 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
     _runningCategory = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_runningKey);
-    await _saveActivities();
     if (mounted) setState(() {});
   }
 
