@@ -16,6 +16,8 @@ void main() {
 
     expect(find.text('روزنگار'), findsOneWidget);
     expect(find.text('آرشیو حکمت‌ها و علاقه‌مندی‌ها'), findsNothing);
+    expect(find.text('حکمت روز'), findsNothing);
+    expect(find.text('آرشیو حکمت‌ها'), findsNothing);
     expect(find.text('سلام، روزت بخیر'), findsOneWidget);
     expect(find.text('برنامه‌ریزی ساعتی'), findsOneWidget);
     await tester.scrollUntilVisible(
