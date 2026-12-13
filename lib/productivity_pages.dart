@@ -467,24 +467,24 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
       start: start,
       end: end,
     );
-    // اگر تایمر از نیمه‌شب عبور کرده باشد، فعالیت در تاریخ شروع خودش ذخیره می‌شود.
-    if (_dateKey(start) == _dateKey(end)) {
-      _activities.add(activity);
-      await _saveActivities();
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _activitiesKey(start);
-      final previous = <_Activity>[];
-      try {
-        final raw = prefs.getString(key);
-        if (raw != null) {
-          previous.addAll((jsonDecode(raw) as List)
-              .whereType<Map>()
-              .map(_Activity.fromJson));
-        }
-      } catch (_) {}
-      previous.add(activity);
-      await prefs.setString(key, jsonEncode(previous.map((item) => item.toJson()).toList()));
+    // فعالیت تایمر همیشه در تاریخ شروع خودش ذخیره می‌شود؛ حتی اگر صفحه روز دیگری را نشان دهد.
+    final prefs = await SharedPreferences.getInstance();
+    final key = _activitiesKey(start);
+    final savedForStartDate = <_Activity>[];
+    try {
+      final raw = prefs.getString(key);
+      if (raw != null) {
+        savedForStartDate.addAll((jsonDecode(raw) as List)
+            .whereType<Map>()
+            .map(_Activity.fromJson));
+      }
+    } catch (_) {}
+    savedForStartDate.add(activity);
+    await prefs.setString(key, jsonEncode(savedForStartDate.map((item) => item.toJson()).toList()));
+    if (_dateKey(_selectedDate) == _dateKey(start)) {
+      _activities
+        ..clear()
+        ..addAll(savedForStartDate);
     }
     _ticker?.cancel();
     _ticker = null;
