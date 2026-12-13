@@ -34,6 +34,33 @@ jobs:
       - name: Generate Android and Web folders
         run: flutter create --platforms=android,web --project-name rooznegar .
 
+      - name: Apply Rooznegar app branding
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if manifest.exists():
+              content = manifest.read_text()
+              content = content.replace('android:label="rooznegar"', 'android:label="روزنگار"')
+              manifest.write_text(content)
+
+          index = Path("web/index.html")
+          if index.exists():
+              content = index.read_text()
+              content = content.replace('<title>rooznegar</title>', '<title>روزنگار</title>')
+              content = content.replace('name="application-name" content="rooznegar"', 'name="application-name" content="روزنگار"')
+              index.write_text(content)
+
+          web_manifest = Path("web/manifest.json")
+          if web_manifest.exists():
+              data = json.loads(web_manifest.read_text())
+              data["name"] = "روزنگار"
+              data["short_name"] = "روزنگار"
+              web_manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n")
+          PY
+
       - name: Enable Android core library desugaring
         run: |
           python3 - <<'PY'
