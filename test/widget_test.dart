@@ -16,7 +16,7 @@ void main() {
 
     expect(find.text('روزنگار'), findsOneWidget);
     expect(find.text('سلام، روزت بخیر'), findsOneWidget);
-    expect(find.text('برنامه ساعتی فردا'), findsOneWidget);
+    expect(find.text('برنامه‌ریزی ساعتی'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('هنوز کاری ثبت نشده است'),
       250,
