@@ -56,11 +56,11 @@ void main() {
     expect(find.text('انتخاب پوسته'), findsOneWidget);
     expect(find.text('نوع قلم'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('خانواده قلم دستگاه'),
+      find.text('وزیرمتن به‌صورت همراه برنامه نصب می‌شود و به قلم گوشی وابسته نیست.'),
       180,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('خانواده قلم دستگاه'), findsOneWidget);
-    expect(find.text('این گزینه‌ها از قلم‌های نصب‌شده روی گوشی استفاده می‌کنند؛ فونت اختصاصی روزنگار نیستند.'), findsOneWidget);
+    expect(find.text('وزیرمتن (پیشنهادی)'), findsOneWidget);
+    expect(find.text('وزیرمتن به‌صورت همراه برنامه نصب می‌شود و به قلم گوشی وابسته نیست.'), findsOneWidget);
   });
 }
